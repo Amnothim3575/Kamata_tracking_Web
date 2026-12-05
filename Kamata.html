@@ -1,0 +1,3219 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Truck,
+  Package,
+  MapPin,
+  Navigation,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  Search,
+  Plus,
+  ShieldCheck,
+  Play,
+  Pause,
+  Anchor,
+  ArrowRight,
+  Weight,
+  ChevronRight,
+  Check,
+  Smartphone,
+  LayoutDashboard,
+  ShoppingCart,
+  Compass,
+  Send,
+  Globe,
+  FileCheck2,
+  Landmark,
+  Award
+} from 'lucide-react';
+
+// ============================================================================
+// 1. COMPREHENSIVE KENYA & TANZANIA GEOGRAPHIC CORRIDOR NODES & OSBPs
+// ============================================================================
+const CORRIDOR_NODES = {
+  // --- ORIGIN PORT ---
+  Mombasa: {
+    id: 'Mombasa',
+    name: 'Port of Mombasa (Kilindini Berths 11–18)',
+    shortName: 'Mombasa Port',
+    country: 'KE',
+    km: 0,
+    x: 695,
+    y: 268,
+    type: 'port',
+    highway: 'KPA Gate 18 Origin'
+  },
+
+  // --- KENYA NORTHERN & RIFT CORRIDOR ---
+  Mariakani: {
+    id: 'Mariakani',
+    name: 'Mariakani KeNHA Weighbridge',
+    shortName: 'Mariakani WB',
+    country: 'KE',
+    km: 36,
+    x: 662,
+    y: 252,
+    type: 'weighbridge',
+    highway: 'A109 Km 36'
+  },
+  Voi: {
+    id: 'Voi',
+    name: 'Voi Junction & Taveta Turnoff Hub',
+    shortName: 'Voi Hub',
+    country: 'KE',
+    km: 155,
+    x: 605,
+    y: 235,
+    type: 'hub',
+    highway: 'A109 / A23 Km 155'
+  },
+  MtitoAndei: {
+    id: 'MtitoAndei',
+    name: 'Mtito Andei Transit Checkpoint',
+    shortName: 'Mtito Andei',
+    country: 'KE',
+    km: 245,
+    x: 562,
+    y: 205,
+    type: 'hub',
+    highway: 'A109 Km 245'
+  },
+  Machakos: {
+    id: 'Machakos',
+    name: 'Machakos / Konza Junction',
+    shortName: 'Machakos Jct',
+    country: 'KE',
+    km: 420,
+    x: 505,
+    y: 175,
+    type: 'hub',
+    highway: 'A109 Km 420'
+  },
+  Nairobi: {
+    id: 'Nairobi',
+    name: 'Nairobi ICD (Embakasi) & National Silos',
+    shortName: 'Nairobi ICD',
+    country: 'KE',
+    km: 485,
+    x: 472,
+    y: 162,
+    type: 'depot',
+    highway: 'A109 / A104 Km 485'
+  },
+  Naivasha: {
+    id: 'Naivasha',
+    name: 'Naivasha Inland Dry Port & Agro-Park',
+    shortName: 'Naivasha ICD',
+    country: 'KE',
+    km: 575,
+    x: 432,
+    y: 142,
+    type: 'depot',
+    highway: 'A104 Km 575'
+  },
+  Nakuru: {
+    id: 'Nakuru',
+    name: 'Nakuru NCPB Grain Silos & Gilgil WB',
+    shortName: 'Nakuru Silos',
+    country: 'KE',
+    km: 645,
+    x: 400,
+    y: 124,
+    type: 'depot',
+    highway: 'A104 Km 645'
+  },
+  Eldoret: {
+    id: 'Eldoret',
+    name: 'Eldoret North Rift Grain & Fertilizer Terminal',
+    shortName: 'Eldoret Depot',
+    country: 'KE',
+    km: 795,
+    x: 345,
+    y: 92,
+    type: 'depot',
+    highway: 'A104 Km 795'
+  },
+  Kitale: {
+    id: 'Kitale',
+    name: 'Kitale Trans-Nzoia Seed & Maize Depot',
+    shortName: 'Kitale Hub',
+    country: 'KE',
+    km: 865,
+    x: 332,
+    y: 65,
+    type: 'depot',
+    highway: 'B2 Highway Km 865'
+  },
+  Kisumu: {
+    id: 'Kisumu',
+    name: 'Kisumu Lakefront Western Agri-Terminal',
+    shortName: 'Kisumu Port',
+    country: 'KE',
+    km: 830,
+    x: 325,
+    y: 136,
+    type: 'depot',
+    highway: 'B1 Highway Km 830'
+  },
+  BusiaMalaba: {
+    id: 'BusiaMalaba',
+    name: 'Busia / Malaba Western Frontier Depot',
+    shortName: 'Busia / Malaba',
+    country: 'KE',
+    km: 925,
+    x: 292,
+    y: 105,
+    type: 'depot',
+    highway: 'A104 / B1 Frontier'
+  },
+
+  // --- KENYA MOUNT KENYA, NORTHERN & EASTERN EXPANSION ---
+  ThikaNyeri: {
+    id: 'ThikaNyeri',
+    name: 'Thika & Nyeri Central Highlands Agro-Hub',
+    shortName: 'Nyeri / Thika',
+    country: 'KE',
+    km: 620,
+    x: 492,
+    y: 126,
+    type: 'depot',
+    highway: 'A2 Highway Km 620'
+  },
+  NanyukiIsiolo: {
+    id: 'NanyukiIsiolo',
+    name: 'Nanyuki & Isiolo Northern Corridor Hub',
+    shortName: 'Isiolo / Nanyuki',
+    country: 'KE',
+    km: 755,
+    x: 525,
+    y: 95,
+    type: 'depot',
+    highway: 'A2 Highway Km 755'
+  },
+  Meru: {
+    id: 'Meru',
+    name: 'Meru Eastern Highlands Agricultural Silos',
+    shortName: 'Meru Depot',
+    country: 'KE',
+    km: 710,
+    x: 552,
+    y: 118,
+    type: 'depot',
+    highway: 'B6 Embu-Meru Hwy'
+  },
+  Garissa: {
+    id: 'Garissa',
+    name: 'Garissa Tana River & North-Eastern Depot',
+    shortName: 'Garissa Hub',
+    country: 'KE',
+    km: 845,
+    x: 655,
+    y: 145,
+    type: 'depot',
+    highway: 'A3 Highway Km 845'
+  },
+
+  // --- KENYA-TANZANIA ONE-STOP BORDER POSTS (OSBPs) ---
+  LungaLungaOSBP: {
+    id: 'LungaLungaOSBP',
+    name: 'Lunga Lunga / Horohoro OSBP (EAC Coastal Border)',
+    shortName: 'Lunga Lunga OSBP',
+    country: 'OSBP',
+    km: 108,
+    x: 662,
+    y: 308,
+    type: 'osbp',
+    highway: 'A14 / T13 Border'
+  },
+  TavetaOSBP: {
+    id: 'TavetaOSBP',
+    name: 'Taveta / Holili OSBP (Kilimanjaro Border)',
+    shortName: 'Taveta / Holili OSBP',
+    country: 'OSBP',
+    km: 268,
+    x: 556,
+    y: 256,
+    type: 'osbp',
+    highway: 'A23 / T21 Border'
+  },
+  NamangaOSBP: {
+    id: 'NamangaOSBP',
+    name: 'Namanga OSBP (Nairobi–Arusha Border)',
+    shortName: 'Namanga OSBP',
+    country: 'OSBP',
+    km: 650,
+    x: 472,
+    y: 222,
+    type: 'osbp',
+    highway: 'A104 / T2 Border'
+  },
+  IsebaniaOSBP: {
+    id: 'IsebaniaOSBP',
+    name: 'Isebania / Sirari OSBP (Lake Victoria Border)',
+    shortName: 'Isebania / Sirari OSBP',
+    country: 'OSBP',
+    km: 895,
+    x: 318,
+    y: 192,
+    type: 'osbp',
+    highway: 'B1 / T4 Border'
+  },
+
+  // --- TANZANIA NATIONAL & AGRICULTURAL CORRIDOR HUBS ---
+  Tanga: {
+    id: 'Tanga',
+    name: 'Tanga Coastal Agro-Depot & Sisal/Grain Silos',
+    shortName: 'Tanga Depot',
+    country: 'TZ',
+    km: 185,
+    x: 655,
+    y: 356,
+    type: 'depot',
+    highway: 'T13 Coastal Hwy'
+  },
+  Moshi: {
+    id: 'Moshi',
+    name: 'Moshi Kilimanjaro Coffee & Grain Silos',
+    shortName: 'Moshi Silos',
+    country: 'TZ',
+    km: 312,
+    x: 525,
+    y: 268,
+    type: 'depot',
+    highway: 'T2 Kilimanjaro Hwy'
+  },
+  Arusha: {
+    id: 'Arusha',
+    name: 'Arusha Northern Highlands Agro-Hub',
+    shortName: 'Arusha Hub',
+    country: 'TZ',
+    km: 392,
+    x: 478,
+    y: 268,
+    type: 'depot',
+    highway: 'T2 / T5 Junction'
+  },
+  DarEsSalaam: {
+    id: 'DarEsSalaam',
+    name: 'Dar es Salaam Central Agro-Hub (Kurasini / Kwala ICD)',
+    shortName: 'Dar es Salaam ICD',
+    country: 'TZ',
+    km: 520,
+    x: 668,
+    y: 442,
+    type: 'depot',
+    highway: 'T1 / T2 Terminal'
+  },
+  Morogoro: {
+    id: 'Morogoro',
+    name: 'Morogoro Kilombero Sugar & Grain Depot',
+    shortName: 'Morogoro Depot',
+    country: 'TZ',
+    km: 710,
+    x: 575,
+    y: 432,
+    type: 'depot',
+    highway: 'T1 TANZAM Hwy'
+  },
+  Singida: {
+    id: 'Singida',
+    name: 'Singida Central Plateau Oilseed & Grain Hub',
+    shortName: 'Singida Hub',
+    country: 'TZ',
+    km: 715,
+    x: 412,
+    y: 332,
+    type: 'hub',
+    highway: 'T3 / T14 Central Hwy'
+  },
+  Dodoma: {
+    id: 'Dodoma',
+    name: 'Dodoma Nala SEZ National Agri-Zone',
+    shortName: 'Dodoma Nala SEZ',
+    country: 'TZ',
+    km: 845,
+    x: 478,
+    y: 388,
+    type: 'depot',
+    highway: 'T3 / T5 Capital Hub'
+  },
+  Musoma: {
+    id: 'Musoma',
+    name: 'Musoma Mara Lakefront Transit Hub',
+    shortName: 'Musoma Hub',
+    country: 'TZ',
+    km: 960,
+    x: 302,
+    y: 224,
+    type: 'hub',
+    highway: 'T4 Lake Corridor'
+  },
+  Mwanza: {
+    id: 'Mwanza',
+    name: 'Mwanza Lake Victoria Agricultural Hub',
+    shortName: 'Mwanza Hub',
+    country: 'TZ',
+    km: 1125,
+    x: 278,
+    y: 268,
+    type: 'depot',
+    highway: 'T4 Lake Victoria'
+  },
+  Iringa: {
+    id: 'Iringa',
+    name: 'Iringa Southern Highlands Transit Hub',
+    shortName: 'Iringa Hub',
+    country: 'TZ',
+    km: 1015,
+    x: 482,
+    y: 465,
+    type: 'hub',
+    highway: 'T1 TANZAM Hwy'
+  },
+  Mbeya: {
+    id: 'Mbeya',
+    name: 'Mbeya Southern Highlands Breadbasket Silos',
+    shortName: 'Mbeya Silos',
+    country: 'TZ',
+    km: 1345,
+    x: 365,
+    y: 515,
+    type: 'depot',
+    highway: 'T1 Southern Highlands'
+  }
+};
+
+// ============================================================================
+// 2. CORRIDOR ROUTES MAPPING (MOMBASA PORT -> ALL KENYA & TANZANIA DESTINATIONS)
+// ============================================================================
+const CORRIDOR_ROUTES = {
+  // --- KENYA DESTINATIONS ---
+  Nairobi: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi'],
+  Naivasha: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha'],
+  Nakuru: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru'],
+  Eldoret: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru', 'Eldoret'],
+  Kitale: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru', 'Eldoret', 'Kitale'],
+  Kisumu: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru', 'Kisumu'],
+  BusiaMalaba: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru', 'Eldoret', 'BusiaMalaba'],
+  ThikaNyeri: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'ThikaNyeri'],
+  NanyukiIsiolo: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'ThikaNyeri', 'NanyukiIsiolo'],
+  Meru: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'ThikaNyeri', 'Meru'],
+  Garissa: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'ThikaNyeri', 'Garissa'],
+
+  // --- TANZANIA CROSS-BORDER DESTINATIONS ---
+  Tanga: ['Mombasa', 'LungaLungaOSBP', 'Tanga'],
+  DarEsSalaam: ['Mombasa', 'LungaLungaOSBP', 'Tanga', 'DarEsSalaam'],
+  Morogoro: ['Mombasa', 'LungaLungaOSBP', 'Tanga', 'DarEsSalaam', 'Morogoro'],
+  Dodoma: ['Mombasa', 'LungaLungaOSBP', 'Tanga', 'DarEsSalaam', 'Morogoro', 'Dodoma'],
+  Mbeya: ['Mombasa', 'LungaLungaOSBP', 'Tanga', 'DarEsSalaam', 'Morogoro', 'Iringa', 'Mbeya'],
+  Moshi: ['Mombasa', 'Mariakani', 'Voi', 'TavetaOSBP', 'Moshi'],
+  Arusha: ['Mombasa', 'Mariakani', 'Voi', 'TavetaOSBP', 'Moshi', 'Arusha'],
+  ArushaViaNamanga: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'NamangaOSBP', 'Arusha'],
+  Mwanza: ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru', 'IsebaniaOSBP', 'Musoma', 'Mwanza']
+};
+
+const DESTINATION_HUBS = [
+  // KENYA HUBS
+  { id: 'Nairobi', country: 'Kenya', label: 'Nairobi ICD (Embakasi) & National Cereals Silos', distanceKm: 485, estHours: 9, borderPost: 'Domestic (Kenya)', corridor: 'A109 Northern Corridor', usdRate: 1450 },
+  { id: 'Nakuru', country: 'Kenya', label: 'Nakuru NCPB Grain Silos & Central Rift Mills', distanceKm: 645, estHours: 12.5, borderPost: 'Domestic (Kenya)', corridor: 'A104 Rift Corridor', usdRate: 1780 },
+  { id: 'Eldoret', country: 'Kenya', label: 'Eldoret North Rift Grain & Fertilizer Terminal', distanceKm: 795, estHours: 15.5, borderPost: 'Domestic (Kenya)', corridor: 'A104 North Rift', usdRate: 2150 },
+  { id: 'Kitale', country: 'Kenya', label: 'Kitale Trans-Nzoia Seed & Maize Depot', distanceKm: 865, estHours: 17, borderPost: 'Domestic (Kenya)', corridor: 'A104 / B2 North Rift', usdRate: 2320 },
+  { id: 'Kisumu', country: 'Kenya', label: 'Kisumu Lakefront Western Agri-Terminal', distanceKm: 830, estHours: 16.5, borderPost: 'Domestic (Kenya)', corridor: 'B1 Lake Basin', usdRate: 2240 },
+  { id: 'BusiaMalaba', country: 'Kenya', label: 'Busia / Malaba Western Frontier Agro-Depot', distanceKm: 925, estHours: 18, borderPost: 'Domestic (Kenya)', corridor: 'A104 Western Frontier', usdRate: 2450 },
+  { id: 'ThikaNyeri', country: 'Kenya', label: 'Thika & Nyeri Central Highlands Agro-Hub', distanceKm: 620, estHours: 11.5, borderPost: 'Domestic (Kenya)', corridor: 'A2 Mount Kenya', usdRate: 1720 },
+  { id: 'Meru', country: 'Kenya', label: 'Meru Eastern Highlands Agricultural Silos', distanceKm: 710, estHours: 13.5, borderPost: 'Domestic (Kenya)', corridor: 'B6 Eastern Highlands', usdRate: 1940 },
+  { id: 'NanyukiIsiolo', country: 'Kenya', label: 'Nanyuki & Isiolo Northern Corridor Hub', distanceKm: 755, estHours: 14.5, borderPost: 'Domestic (Kenya)', corridor: 'A2 Northern Kenya', usdRate: 2050 },
+  { id: 'Garissa', country: 'Kenya', label: 'Garissa Tana River Irrigation & Agro-Depot', distanceKm: 845, estHours: 16.5, borderPost: 'Domestic (Kenya)', corridor: 'A3 Eastern Corridor', usdRate: 2290 },
+
+  // TANZANIA HUBS
+  { id: 'Tanga', country: 'Tanzania', label: 'Tanga Coastal Agro-Depot & Sisal/Grain Silos', distanceKm: 185, estHours: 5.5, borderPost: 'Lunga Lunga / Horohoro OSBP', corridor: 'A14 / T13 Coastal', usdRate: 1180 },
+  { id: 'Moshi', country: 'Tanzania', label: 'Moshi Kilimanjaro Coffee & Grain Silos', distanceKm: 312, estHours: 8, borderPost: 'Taveta / Holili OSBP', corridor: 'A23 / T2 Kilimanjaro', usdRate: 1490 },
+  { id: 'Arusha', country: 'Tanzania', label: 'Arusha Northern Highlands Agro-Hub (via Taveta OSBP)', distanceKm: 392, estHours: 9.5, borderPost: 'Taveta / Holili OSBP', corridor: 'A23 / T2 Northern TZ', usdRate: 1680 },
+  { id: 'ArushaViaNamanga', country: 'Tanzania', label: 'Arusha Northern Highlands Hub (via Nairobi & Namanga OSBP)', distanceKm: 695, estHours: 14.5, borderPost: 'Namanga OSBP', corridor: 'A104 / T2 Cross-Border', usdRate: 2280 },
+  { id: 'DarEsSalaam', country: 'Tanzania', label: 'Dar es Salaam Central Agro-Hub (Kurasini / Kwala ICD)', distanceKm: 520, estHours: 12.5, borderPost: 'Lunga Lunga / Horohoro OSBP', corridor: 'T13 / T2 Coastal', usdRate: 1980 },
+  { id: 'Morogoro', country: 'Tanzania', label: 'Morogoro Kilombero Sugar & Grain Depot', distanceKm: 710, estHours: 16, borderPost: 'Lunga Lunga / Horohoro OSBP', corridor: 'T1 TANZAM Corridor', usdRate: 2420 },
+  { id: 'Dodoma', country: 'Tanzania', label: 'Dodoma Nala SEZ National Agri-Zone', distanceKm: 845, estHours: 18.5, borderPost: 'Lunga Lunga / Horohoro OSBP', corridor: 'T3 Central Tanzania', usdRate: 2760 },
+  { id: 'Mwanza', country: 'Tanzania', label: 'Mwanza Lake Victoria Agricultural Hub (via Isebania OSBP)', distanceKm: 1125, estHours: 23, borderPost: 'Isebania / Sirari OSBP', corridor: 'B1 / T4 Lake Victoria', usdRate: 3390 },
+  { id: 'Mbeya', country: 'Tanzania', label: 'Mbeya Southern Highlands Breadbasket Silos', distanceKm: 1345, estHours: 27, borderPost: 'Lunga Lunga / Horohoro OSBP', corridor: 'T1 Southern Highlands', usdRate: 3890 }
+];
+
+const AGRICULTURAL_COMMODITIES = [
+  {
+    id: 'maize',
+    name: 'Yellow Maize (Bulk Grain / 50kg Sacks)',
+    shortName: 'Yellow Maize Grain',
+    defaultTons: 30,
+    berth: 'Berth 11 - Grain Bulk Handlers (GBHL)',
+    handlingNote: 'Keep grain hopper tarpaulin hermetically sealed; KEBS/TBS moisture < 13.5% verified.'
+  },
+  {
+    id: 'fertilizer',
+    name: 'DAP & Urea Agricultural Fertilizer (50kg Bags)',
+    shortName: 'DAP & Urea Fertilizer',
+    defaultTons: 32,
+    berth: 'Berth 14 - Kilindini Bulk Cargo Terminal',
+    handlingNote: 'Double-layer waterproof canvas required across highland rain zones.'
+  },
+  {
+    id: 'wheat',
+    name: 'Hard Red Milling Wheat Grain (Bulk)',
+    shortName: 'Hard Red Wheat',
+    defaultTons: 32,
+    berth: 'Berth 11 - Silo Conveyor Gate 4',
+    handlingNote: 'Mandatory KeNHA & TANROADS multi-deck axle weigh tickets required.'
+  },
+  {
+    id: 'rice',
+    name: 'Pakistani & Indian Basmati Rice (Containerized)',
+    shortName: 'Basmati & Long-Grain Rice',
+    defaultTons: 28,
+    berth: 'Berth 16 - Kilindini Container Terminal',
+    handlingNote: 'Verify KRA/TRA EAC Single Customs Territory (SCT) e-seal integrity at OSBP.'
+  },
+  {
+    id: 'oil',
+    name: 'Sunflower & Palm Crude Edible Oil (Flexi-Tank)',
+    shortName: 'Sunflower & Palm Oil',
+    defaultTons: 26,
+    berth: 'Berth 18 - Second Container Terminal',
+    handlingNote: 'Food-grade ISO/Flexi tank valve seal check at every weighbridge & border gate.'
+  },
+  {
+    id: 'tractors',
+    name: 'Combine Harvesters & John Deere Farm Tractors',
+    shortName: 'Tractors & Harvesters',
+    defaultTons: 24,
+    berth: 'Berth 9 - Ro-Ro Heavy Agricultural Yard',
+    handlingNote: 'Low-loader heavy tension chains inspected every 150 km; daylight transit advisory.'
+  }
+];
+
+const CONTAINER_TYPES = [
+  { id: '32T-Tipper', label: '32-Ton Bulk Hopper / Tipper', multiplier: 1.0 },
+  { id: '40ft-HC', label: '40ft High-Cube Container (FCL)', multiplier: 1.08 },
+  { id: '20ft-FCL', label: '20ft Heavy Container (FCL)', multiplier: 0.78 }
+];
+
+// 7-STAGE AMAZON-STYLE TRACKING STAGES (DOMESTIC + EAC CROSS-BORDER)
+const AMAZON_7_STAGES = [
+  { id: 0, title: 'Port Manifest & KPA Release (Mombasa)', shortTitle: 'KPA Release' },
+  { id: 1, title: 'Loaded & Sealed on Truck', shortTitle: 'Loaded & Sealed' },
+  { id: 2, title: 'In Transit (Kenya Corridor)', shortTitle: 'Kenya Corridor' },
+  { id: 3, title: 'EAC Border Clearance (OSBP)', shortTitle: 'EAC OSBP / Hub' },
+  { id: 4, title: 'In Transit (Tanzania / Regional Hwy)', shortTitle: 'Regional Hwy' },
+  { id: 5, title: 'Out for Depot Delivery', shortTitle: 'Out for Delivery' },
+  { id: 6, title: 'Delivered & Signed e-POD', shortTitle: 'Delivered e-POD' }
+];
+
+// ============================================================================
+// 3. COMPLETE 30-DRIVER KAMATA EAST AFRICA FLEET (KENYAN & TANZANIAN OPERATORS)
+// ============================================================================
+const INITIAL_DRIVERS = [
+  { id: 'KMT-DRV-01', name: 'Juma Mwangi', nationality: 'KE', eacBadge: 'EAC-XB-101', phone: '+254 712 401 101', plate: 'KDA 412M', model: 'Mercedes-Benz Actros 3340', capacity: '34T', status: 'In Transit - TZ', location: 'Moshi Kilimanjaro Silos (T2 Hwy)', fuel: 74, speed: 62, assignedOrderId: 'KMT-TZ-8841' },
+  { id: 'KMT-DRV-02', name: 'Baraka Mwakipesile', nationality: 'TZ', eacBadge: 'EAC-XB-102', phone: '+255 754 819 202', plate: 'T 482 DQR', model: 'Scania R450 Highline', capacity: '34T', status: 'In Transit - TZ', location: 'Morogoro Kilombero Corridor (T1 Hwy)', fuel: 66, speed: 64, assignedOrderId: 'KMT-TZ-8842' },
+  { id: 'KMT-DRV-03', name: 'David Kiprop', nationality: 'KE', eacBadge: 'EAC-XB-103', phone: '+254 722 510 303', plate: 'KDB 890P', model: 'Volvo FH16 540', capacity: '34T', status: 'In Transit - KE', location: 'Nakuru NCPB Grain Silos (A104)', fuel: 71, speed: 65, assignedOrderId: 'KMT-KE-8843' },
+  { id: 'KMT-DRV-04', name: 'Neema Massawe', nationality: 'TZ', eacBadge: 'EAC-XB-104', phone: '+255 713 674 404', plate: 'T 719 EAB', model: 'Mercedes-Benz Actros 3340', capacity: '32T', status: 'At OSBP Border', location: 'Namanga OSBP (KRA/TRA Joint Bay)', fuel: 79, speed: 0, assignedOrderId: 'KMT-TZ-8844' },
+  { id: 'KMT-DRV-05', name: 'Hassan Omar', nationality: 'KE', eacBadge: 'EAC-XB-105', phone: '+254 733 449 505', plate: 'KCZ 119L', model: 'Scania R450 Highline', capacity: '34T', status: 'In Transit - KE', location: 'Mtito Andei Checkpoint (A109)', fuel: 82, speed: 63, assignedOrderId: 'KMT-KE-8845' },
+  { id: 'KMT-DRV-06', name: 'Peter Ochieng', nationality: 'KE', eacBadge: 'EAC-XB-106', phone: '+254 714 908 606', plate: 'KDD 218K', model: 'Volvo FH16 540', capacity: '34T', status: 'At OSBP Border', location: 'Isebania / Sirari OSBP (Lake Corridor)', fuel: 64, speed: 0, assignedOrderId: 'KMT-TZ-8846' },
+  { id: 'KMT-DRV-07', name: 'Emanuel Pallangyo', nationality: 'TZ', eacBadge: 'EAC-XB-107', phone: '+255 767 334 707', plate: 'T 304 DXY', model: 'Mercedes-Benz Actros 3340', capacity: '34T', status: 'In Transit - TZ', location: 'Dodoma Nala SEZ Approach (T3)', fuel: 69, speed: 60, assignedOrderId: 'KMT-TZ-8847' },
+  { id: 'KMT-DRV-08', name: 'Kelvin Njoroge', nationality: 'KE', eacBadge: 'EAC-XB-108', phone: '+254 719 882 808', plate: 'KDC 504X', model: 'Isuzu FVZ 34T Prime Mover', capacity: '30T', status: 'In Transit - KE', location: 'Thika & Nyeri Highlands (A2 Hwy)', fuel: 77, speed: 58, assignedOrderId: 'KMT-KE-8848' },
+  { id: 'KMT-DRV-09', name: 'Amina Selemani', nationality: 'TZ', eacBadge: 'EAC-XB-109', phone: '+255 784 119 909', plate: 'T 891 EBC', model: 'Scania R450 Highline', capacity: '34T', status: 'At OSBP Border', location: 'Lunga Lunga / Horohoro OSBP', fuel: 91, speed: 0, assignedOrderId: 'KMT-TZ-8849' },
+  { id: 'KMT-DRV-10', name: 'Samuel Mutua', nationality: 'KE', eacBadge: 'EAC-XB-110', phone: '+254 710 773 010', plate: 'KDA 903R', model: 'Renault C440 Heavy', capacity: '32T', status: 'In Transit - KE', location: 'Nairobi ICD (Embakasi) Approach', fuel: 68, speed: 61, assignedOrderId: 'KMT-KE-8850' },
+  { id: 'KMT-DRV-11', name: 'Josephat Mushi', nationality: 'TZ', eacBadge: 'EAC-XB-111', phone: '+255 755 209 111', plate: 'T 612 DZT', model: 'Volvo FH16 540', capacity: '34T', status: 'In Transit - TZ', location: 'Iringa Southern Highlands (T1 Hwy)', fuel: 62, speed: 59, assignedOrderId: 'KMT-TZ-8851' },
+  { id: 'KMT-DRV-12', name: 'Daniel Kipchoge', nationality: 'KE', eacBadge: 'EAC-XB-112', phone: '+254 723 998 212', plate: 'KDD 615N', model: 'Scania R450 Highline', capacity: '34T', status: 'In Transit - KE', location: 'Voi Junction & Taveta Turnoff', fuel: 86, speed: 64, assignedOrderId: 'KMT-TZ-8852' },
+  { id: 'KMT-DRV-13', name: 'Salim Rashid', nationality: 'KE', eacBadge: 'EAC-XB-113', phone: '+254 734 550 313', plate: 'KCX 410B', model: 'Mercedes-Benz Actros 3340', capacity: '34T', status: 'Available at Port', location: 'Port of Mombasa (Berth 11 Staging)', fuel: 96, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-14', name: 'Hamisi Kombo', nationality: 'TZ', eacBadge: 'EAC-XB-114', phone: '+255 715 441 414', plate: 'T 940 DUV', model: 'Mercedes-Benz Actros 3340', capacity: '34T', status: 'Available at Port', location: 'Port of Mombasa (Berth 14 Staging)', fuel: 95, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-15', name: 'Grace Wanjiku', nationality: 'KE', eacBadge: 'EAC-XB-115', phone: '+254 727 603 515', plate: 'KDB 340S', model: 'Volvo FH16 540', capacity: '34T', status: 'Available at Port', location: 'Kilindini Gate 18 EAC Yard', fuel: 98, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-16', name: 'Godfrey Kileo', nationality: 'TZ', eacBadge: 'EAC-XB-116', phone: '+255 762 312 616', plate: 'T 528 EAF', model: 'Scania R450 Highline', capacity: '34T', status: 'Available at Port', location: 'Miritini Kamata Cross-Border Base', fuel: 94, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-17', name: 'Victor Onyango', nationality: 'KE', eacBadge: 'EAC-XB-117', phone: '+254 718 778 717', plate: 'KDC 882W', model: 'Isuzu FVZ 34T Prime Mover', capacity: '30T', status: 'In Transit - KE', location: 'Garissa A3 Eastern Corridor', fuel: 72, speed: 57, assignedOrderId: 'KMT-KE-8853' },
+  { id: 'KMT-DRV-18', name: 'Rehema Mwinyi', nationality: 'TZ', eacBadge: 'EAC-XB-118', phone: '+255 719 881 818', plate: 'T 215 DWP', model: 'Renault C440 Heavy', capacity: '32T', status: 'Available at Port', location: 'Port of Mombasa (Berth 16 Staging)', fuel: 97, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-19', name: 'Brian Kiptoo', nationality: 'KE', eacBadge: 'EAC-XB-119', phone: '+254 715 229 919', plate: 'KDA 729G', model: 'Scania R450 Highline', capacity: '34T', status: 'Available at Port', location: 'Changamwe Kamata Fleet Yard', fuel: 93, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-20', name: 'Juma Bakari', nationality: 'TZ', eacBadge: 'EAC-XB-120', phone: '+255 786 904 020', plate: 'T 774 EAG', model: 'Volvo FH16 540', capacity: '34T', status: 'Available at Port', location: 'Port Reitz Customs Staging', fuel: 95, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-21', name: 'Patrick Njoroge', nationality: 'KE', eacBadge: 'EAC-XB-121', phone: '+254 717 615 121', plate: 'KDD 104V', model: 'Mercedes-Benz Actros 3340', capacity: '34T', status: 'Available at Port', location: 'Port of Mombasa (Berth 9 Ro-Ro)', fuel: 99, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-22', name: 'Boniface Kioko', nationality: 'KE', eacBadge: 'EAC-XB-122', phone: '+254 731 440 222', plate: 'KCX 952M', model: 'Scania R450 Highline', capacity: '34T', status: 'Delivered', location: 'Arusha Northern Highlands Agro-Hub', fuel: 61, speed: 0, assignedOrderId: 'KMT-TZ-8856' },
+  { id: 'KMT-DRV-23', name: 'Ally Mfinanga', nationality: 'TZ', eacBadge: 'EAC-XB-123', phone: '+255 753 812 323', plate: 'T 410 DZR', model: 'Mercedes-Benz Actros 3340', capacity: '34T', status: 'Available at Port', location: 'Kilindini Gate 18 EAC Yard', fuel: 94, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-24', name: 'Francis Kariuki', nationality: 'KE', eacBadge: 'EAC-XB-124', phone: '+254 711 930 424', plate: 'KDB 558H', model: 'Isuzu FVZ 34T Prime Mover', capacity: '30T', status: 'Available at Port', location: 'Miritini Kamata Cross-Border Base', fuel: 92, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-25', name: 'Daudi Mwakalinga', nationality: 'TZ', eacBadge: 'EAC-XB-125', phone: '+255 768 504 525', plate: 'T 839 EAH', model: 'Volvo FH16 540', capacity: '34T', status: 'Available at Port', location: 'Port of Mombasa (Berth 18 Staging)', fuel: 96, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-26', name: 'Esther Chebet', nationality: 'KE', eacBadge: 'EAC-XB-126', phone: '+254 719 372 626', plate: 'KDC 912Z', model: 'Scania R450 Highline', capacity: '34T', status: 'Available at Port', location: 'Changamwe Kamata Fleet Yard', fuel: 97, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-27', name: 'Rashid Mgaya', nationality: 'TZ', eacBadge: 'EAC-XB-127', phone: '+255 714 148 727', plate: 'T 605 DYS', model: 'Renault C440 Heavy', capacity: '32T', status: 'Available at Port', location: 'Port Reitz Customs Staging', fuel: 91, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-28', name: 'George Odhiambo', nationality: 'KE', eacBadge: 'EAC-XB-128', phone: '+254 735 691 828', plate: 'KDD 492P', model: 'Mercedes-Benz Actros 3340', capacity: '34T', status: 'Available at Port', location: 'Kilindini Gate 10 Staging', fuel: 95, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-29', name: 'Selemani Nyoni', nationality: 'TZ', eacBadge: 'EAC-XB-129', phone: '+255 759 285 929', plate: 'T 327 EAJ', model: 'Volvo FH16 540', capacity: '34T', status: 'Available at Port', location: 'Port of Mombasa (Berth 11 Staging)', fuel: 98, speed: 0, assignedOrderId: null },
+  { id: 'KMT-DRV-30', name: 'Faith Mutindi', nationality: 'KE', eacBadge: 'EAC-XB-130', phone: '+254 723 764 030', plate: 'KDD 520R', model: 'Scania R450 Highline', capacity: '34T', status: 'Available at Port', location: 'Miritini Kamata Cross-Border Base', fuel: 96, speed: 0, assignedOrderId: null }
+];
+
+// ============================================================================
+// 4. PRE-LOADED KENYA & TANZANIA AGRICULTURAL IMPORT SHIPMENTS
+// ============================================================================
+const INITIAL_ORDERS = [
+  {
+    id: 'KMT-TZ-8841',
+    country: 'Tanzania',
+    receiverCompany: 'Kilimanjaro Millers & Agro-Supplies Arusha',
+    commodityId: 'wheat',
+    commodityName: 'Hard Red Milling Wheat Grain (Bulk)',
+    tons: 32,
+    containerType: '32-Ton Bulk Hopper / Tipper',
+    containerNo: 'MSKU-4829104 (Bulk Hopper)',
+    berth: 'Berth 11 - Silo Conveyor Gate 4',
+    destination: 'Arusha',
+    destinationLabel: 'Arusha Northern Highlands Agro-Hub (via Taveta OSBP)',
+    borderPost: 'Taveta / Holili OSBP',
+    eacSctEnabled: true,
+    c17bManifest: 'SCT-C17B-2026-90412',
+    driverId: 'KMT-DRV-01',
+    stage: 4,
+    progress: 82,
+    eta: 'Today, 2:15 PM EAT',
+    currentLocation: 'Moshi Kilimanjaro Silos (T2 Hwy)',
+    tariffUsd: 1680,
+    podSignedBy: null,
+    history: [
+      { time: 'Yesterday, 07:30 PM', event: 'Order KMT-TZ-8841 registered & KPA Berth 11 release verified.' },
+      { time: 'Yesterday, 10:15 PM', event: 'KRA/TRA Single Customs Territory (SCT-C17B) manifest approved.' },
+      { time: 'Today, 01:10 AM', event: 'Loaded 32T Wheat onto KDA 412M (Driver: Juma Mwangi).' },
+      { time: 'Today, 06:40 AM', event: 'Cleared Taveta / Holili OSBP in 1h 20m; entered Tanzania T2 Highway.' },
+      { time: 'Today, 09:35 AM', event: 'Passed Moshi Silos; 80 km remaining to Arusha Northern Highlands Hub.' }
+    ]
+  },
+  {
+    id: 'KMT-TZ-8842',
+    country: 'Tanzania',
+    receiverCompany: 'Bakhresa Grain Milling & Dodoma Nala SEZ',
+    commodityId: 'maize',
+    commodityName: 'Yellow Maize (Bulk Grain / 50kg Sacks)',
+    tons: 30,
+    containerType: '40ft High-Cube Container (FCL)',
+    containerNo: 'HLXU-9021455 (40ft HC)',
+    berth: 'Berth 11 - Grain Bulk Handlers (GBHL)',
+    destination: 'Dodoma',
+    destinationLabel: 'Dodoma Nala SEZ National Agri-Zone',
+    borderPost: 'Lunga Lunga / Horohoro OSBP',
+    eacSctEnabled: true,
+    c17bManifest: 'SCT-C17B-2026-90418',
+    driverId: 'KMT-DRV-02',
+    stage: 4,
+    progress: 78,
+    eta: 'Today, 4:50 PM EAT',
+    currentLocation: 'Morogoro Kilombero Corridor (T1 Hwy)',
+    tariffUsd: 2760,
+    podSignedBy: null,
+    history: [
+      { time: '2 Days Ago, 04:00 PM', event: 'Cross-border order KMT-TZ-8842 booked for Dodoma Nala SEZ.' },
+      { time: 'Yesterday, 04:20 AM', event: 'Cleared Lunga Lunga / Horohoro OSBP via coastal T13 corridor.' },
+      { time: 'Yesterday, 02:10 PM', event: 'Transited Dar es Salaam Kwala ICD weighbridge onto T1 TANZAM Hwy.' },
+      { time: 'Today, 09:20 AM', event: 'Driver Baraka Mwakipesile (T 482 DQR) passing Morogoro toward Dodoma.' }
+    ]
+  },
+  {
+    id: 'KMT-KE-8843',
+    country: 'Kenya',
+    receiverCompany: 'Kenya Seed & Agro-Inputs Nakuru',
+    commodityId: 'fertilizer',
+    commodityName: 'DAP & Urea Agricultural Fertilizer (50kg Bags)',
+    tons: 32,
+    containerType: '32-Ton Bulk Hopper / Tipper',
+    containerNo: 'CMAU-7712903 (32T Flatbed)',
+    berth: 'Berth 14 - Kilindini Bulk Cargo Terminal',
+    destination: 'Eldoret',
+    destinationLabel: 'Eldoret North Rift Grain & Fertilizer Terminal',
+    borderPost: 'Domestic (Kenya)',
+    eacSctEnabled: false,
+    c17bManifest: 'KRA-DOM-2026-44109',
+    driverId: 'KMT-DRV-03',
+    stage: 4,
+    progress: 77,
+    eta: 'Today, 3:40 PM EAT',
+    currentLocation: 'Nakuru NCPB Grain Silos (A104)',
+    tariffUsd: 2150,
+    podSignedBy: null,
+    history: [
+      { time: 'Yesterday, 06:00 AM', event: '640 bags (32T) DAP Fertilizer loaded at Berth 14 onto KDB 890P.' },
+      { time: 'Yesterday, 08:30 PM', event: 'Cleared Nairobi Southern Bypass onto A104 Rift Valley Highway.' },
+      { time: 'Today, 09:40 AM', event: 'Driver David Kiprop cleared Nakuru Silos; 150 km to Eldoret Depot.' }
+    ]
+  },
+  {
+    id: 'KMT-TZ-8844',
+    country: 'Tanzania',
+    receiverCompany: 'Yara Tanzania Northern Highlands Hub',
+    commodityId: 'fertilizer',
+    commodityName: 'DAP & Urea Agricultural Fertilizer (50kg Bags)',
+    tons: 32,
+    containerType: '40ft High-Cube Container (FCL)',
+    containerNo: 'TGHU-6183920 (40ft HC)',
+    berth: 'Berth 14 - Kilindini Bulk Cargo Terminal',
+    destination: 'ArushaViaNamanga',
+    destinationLabel: 'Arusha Northern Highlands Hub (via Nairobi & Namanga OSBP)',
+    borderPost: 'Namanga OSBP',
+    eacSctEnabled: true,
+    c17bManifest: 'SCT-C17B-2026-90425',
+    driverId: 'KMT-DRV-04',
+    stage: 3,
+    progress: 84,
+    eta: 'Today, 1:15 PM EAT',
+    currentLocation: 'Namanga OSBP (KRA/TRA Joint Bay)',
+    tariffUsd: 2280,
+    podSignedBy: null,
+    history: [
+      { time: 'Yesterday, 08:15 AM', event: 'Dispatched from Mombasa Port via Nairobi ICD corridor.' },
+      { time: 'Today, 06:30 AM', event: 'Transited Nairobi ICD & Kajiado south on A104.' },
+      { time: 'Today, 09:30 AM', event: 'Neema Massawe (T 719 EAB) at Namanga OSBP joint TRA/KRA scanner bay.' }
+    ]
+  },
+  {
+    id: 'KMT-KE-8845',
+    country: 'Kenya',
+    receiverCompany: 'National Cereals & Produce Board (NCPB)',
+    commodityId: 'maize',
+    commodityName: 'Yellow Maize (Bulk Grain / 50kg Sacks)',
+    tons: 30,
+    containerType: '32-Ton Bulk Hopper / Tipper',
+    containerNo: 'MSKU-9940211 (Bulk Hopper)',
+    berth: 'Berth 11 - Grain Bulk Handlers (GBHL)',
+    destination: 'Kisumu',
+    destinationLabel: 'Kisumu Lakefront Western Agri-Terminal',
+    borderPost: 'Domestic (Kenya)',
+    eacSctEnabled: false,
+    c17bManifest: 'KRA-DOM-2026-44115',
+    driverId: 'KMT-DRV-05',
+    stage: 2,
+    progress: 34,
+    eta: 'Tomorrow, 06:30 AM EAT',
+    currentLocation: 'Mtito Andei Checkpoint (A109)',
+    tariffUsd: 2240,
+    podSignedBy: null,
+    history: [
+      { time: 'Today, 02:00 AM', event: 'Hassan Omar (KCZ 119L) loaded 30T Yellow Maize at Berth 11.' },
+      { time: 'Today, 09:15 AM', event: 'Passed Mtito Andei checkpoint on A109 heading to Nairobi & Kisumu.' }
+    ]
+  },
+  {
+    id: 'KMT-TZ-8846',
+    country: 'Tanzania',
+    receiverCompany: 'Nyanza Lake Zone Grain & Rice Silos Mwanza',
+    commodityId: 'rice',
+    commodityName: 'Pakistani & Indian Basmati Rice (Containerized)',
+    tons: 28,
+    containerType: '40ft High-Cube Container (FCL)',
+    containerNo: 'MSCU-8837120 (40ft HC)',
+    berth: 'Berth 16 - Kilindini Container Terminal',
+    destination: 'Mwanza',
+    destinationLabel: 'Mwanza Lake Victoria Agricultural Hub (via Isebania OSBP)',
+    borderPost: 'Isebania / Sirari OSBP',
+    eacSctEnabled: true,
+    c17bManifest: 'SCT-C17B-2026-90431',
+    driverId: 'KMT-DRV-06',
+    stage: 3,
+    progress: 78,
+    eta: 'Today, 6:45 PM EAT',
+    currentLocation: 'Isebania / Sirari OSBP (Lake Corridor)',
+    tariffUsd: 3390,
+    podSignedBy: null,
+    history: [
+      { time: '2 Days Ago, 09:00 PM', event: 'Container MSCU-8837120 released at Berth 16 for Mwanza Lake Hub.' },
+      { time: 'Yesterday, 07:45 PM', event: 'Transited Nakuru & Kisii along Lake Victoria corridor.' },
+      { time: 'Today, 09:45 AM', event: 'Peter Ochieng (KDD 218K) clearing Isebania / Sirari OSBP into Tanzania.' }
+    ]
+  },
+  {
+    id: 'KMT-TZ-8847',
+    country: 'Tanzania',
+    receiverCompany: 'Dodoma Central Sunflower & Oil Refineries',
+    commodityId: 'oil',
+    commodityName: 'Sunflower & Palm Crude Edible Oil (Flexi-Tank)',
+    tons: 26,
+    containerType: '20ft Heavy Container (FCL)',
+    containerNo: 'OOLU-5538291 (20ft Flexi)',
+    berth: 'Berth 18 - Second Container Terminal',
+    destination: 'Dodoma',
+    destinationLabel: 'Dodoma Nala SEZ National Agri-Zone',
+    borderPost: 'Lunga Lunga / Horohoro OSBP',
+    eacSctEnabled: true,
+    c17bManifest: 'SCT-C17B-2026-90438',
+    driverId: 'KMT-DRV-07',
+    stage: 5,
+    progress: 93,
+    eta: 'Today, 11:30 AM EAT',
+    currentLocation: 'Dodoma Nala SEZ Approach (T3)',
+    tariffUsd: 2760,
+    podSignedBy: null,
+    history: [
+      { time: '2 Days Ago, 02:30 PM', event: 'Emanuel Pallangyo (T 304 DXY) departed Mombasa Berth 18.' },
+      { time: 'Today, 09:30 AM', event: 'Approaching Dodoma Nala SEZ receiving terminal; 35 km remaining.' }
+    ]
+  },
+  {
+    id: 'KMT-KE-8848',
+    country: 'Kenya',
+    receiverCompany: 'Mount Kenya Dairy & Coffee Cooperatives',
+    commodityId: 'fertilizer',
+    commodityName: 'DAP & Urea Agricultural Fertilizer (50kg Bags)',
+    tons: 30,
+    containerType: '32-Ton Bulk Hopper / Tipper',
+    containerNo: 'CMAU-1194028 (32T Flatbed)',
+    berth: 'Berth 14 - Kilindini Bulk Cargo Terminal',
+    destination: 'NanyukiIsiolo',
+    destinationLabel: 'Nanyuki & Isiolo Northern Corridor Hub',
+    borderPost: 'Domestic (Kenya)',
+    eacSctEnabled: false,
+    c17bManifest: 'KRA-DOM-2026-44122',
+    driverId: 'KMT-DRV-08',
+    stage: 4,
+    progress: 81,
+    eta: 'Today, 1:50 PM EAT',
+    currentLocation: 'Thika & Nyeri Highlands (A2 Hwy)',
+    tariffUsd: 2050,
+    podSignedBy: null,
+    history: [
+      { time: 'Yesterday, 07:00 PM', event: 'Kelvin Njoroge (KDC 504X) departed Kilindini Port.' },
+      { time: 'Today, 09:25 AM', event: 'Ascending A2 highway past Nyeri toward Nanyuki & Isiolo.' }
+    ]
+  },
+  {
+    id: 'KMT-TZ-8849',
+    country: 'Tanzania',
+    receiverCompany: 'Dar es Salaam Kurasini Grain Silos Ltd',
+    commodityId: 'wheat',
+    commodityName: 'Hard Red Milling Wheat Grain (Bulk)',
+    tons: 32,
+    containerType: '32-Ton Bulk Hopper / Tipper',
+    containerNo: 'MSKU-7741209 (Bulk Hopper)',
+    berth: 'Berth 11 - Silo Conveyor Gate 4',
+    destination: 'DarEsSalaam',
+    destinationLabel: 'Dar es Salaam Central Agro-Hub (Kurasini / Kwala ICD)',
+    borderPost: 'Lunga Lunga / Horohoro OSBP',
+    eacSctEnabled: true,
+    c17bManifest: 'SCT-C17B-2026-90444',
+    driverId: 'KMT-DRV-09',
+    stage: 3,
+    progress: 32,
+    eta: 'Today, 7:15 PM EAT',
+    currentLocation: 'Lunga Lunga / Horohoro OSBP',
+    tariffUsd: 1980,
+    podSignedBy: null,
+    history: [
+      { time: 'Today, 06:15 AM', event: 'Amina Selemani (T 891 EBC) departed Mombasa Port south on A14.' },
+      { time: 'Today, 09:40 AM', event: 'Undergoing TRA/KRA One-Stop Border clearance at Lunga Lunga / Horohoro.' }
+    ]
+  },
+  {
+    id: 'KMT-KE-8850',
+    country: 'Kenya',
+    receiverCompany: 'Unga Group Millers Nairobi ICD',
+    commodityId: 'wheat',
+    commodityName: 'Hard Red Milling Wheat Grain (Bulk)',
+    tons: 32,
+    containerType: '32-Ton Bulk Hopper / Tipper',
+    containerNo: 'MSKU-2019483 (Bulk Hopper)',
+    berth: 'Berth 11 - Silo Conveyor Gate 4',
+    destination: 'Nairobi',
+    destinationLabel: 'Nairobi ICD (Embakasi) & National Cereals Silos',
+    borderPost: 'Domestic (Kenya)',
+    eacSctEnabled: false,
+    c17bManifest: 'KRA-DOM-2026-44129',
+    driverId: 'KMT-DRV-10',
+    stage: 5,
+    progress: 91,
+    eta: 'Today, 11:15 AM EAT',
+    currentLocation: 'Nairobi ICD (Embakasi) Approach',
+    tariffUsd: 1450,
+    podSignedBy: null,
+    history: [
+      { time: 'Yesterday, 11:00 PM', event: 'Samuel Mutua (KDA 903R) departed Mombasa Port.' },
+      { time: 'Today, 09:45 AM', event: 'Cleared Mlolongo weighbridge; approaching Embakasi Silos.' }
+    ]
+  },
+  {
+    id: 'KMT-TZ-8851',
+    country: 'Tanzania',
+    receiverCompany: 'Mbeya Southern Highlands Breadbasket Cooperative',
+    commodityId: 'tractors',
+    commodityName: 'Combine Harvesters & John Deere Farm Tractors',
+    tons: 24,
+    containerType: '40ft High-Cube Container (FCL)',
+    containerNo: 'FLAT-RACK-99201',
+    berth: 'Berth 9 - Ro-Ro Heavy Agricultural Yard',
+    destination: 'Mbeya',
+    destinationLabel: 'Mbeya Southern Highlands Breadbasket Silos',
+    borderPost: 'Lunga Lunga / Horohoro OSBP',
+    eacSctEnabled: true,
+    c17bManifest: 'SCT-C17B-2026-90450',
+    driverId: 'KMT-DRV-11',
+    stage: 4,
+    progress: 82,
+    eta: 'Today, 4:30 PM EAT',
+    currentLocation: 'Iringa Southern Highlands (T1 Hwy)',
+    tariffUsd: 3890,
+    podSignedBy: null,
+    history: [
+      { time: '3 Days Ago, 08:00 AM', event: '2x John Deere Tractors loaded at Mombasa Berth 9 by Josephat Mushi.' },
+      { time: 'Today, 09:10 AM', event: 'Cleared Iringa TANROADS weighbridge; ascending toward Mbeya Silos.' }
+    ]
+  },
+  {
+    id: 'KMT-TZ-8852',
+    country: 'Tanzania',
+    receiverCompany: 'Moshi Kilimanjaro Coffee & Grain Union',
+    commodityId: 'fertilizer',
+    commodityName: 'DAP & Urea Agricultural Fertilizer (50kg Bags)',
+    tons: 32,
+    containerType: '32-Ton Bulk Hopper / Tipper',
+    containerNo: 'HLXU-3349182 (32T Flatbed)',
+    berth: 'Berth 14 - Kilindini Bulk Cargo Terminal',
+    destination: 'Moshi',
+    destinationLabel: 'Moshi Kilimanjaro Coffee & Grain Silos',
+    borderPost: 'Taveta / Holili OSBP',
+    eacSctEnabled: true,
+    c17bManifest: 'SCT-C17B-2026-90455',
+    driverId: 'KMT-DRV-12',
+    stage: 2,
+    progress: 48,
+    eta: 'Today, 3:55 PM EAT',
+    currentLocation: 'Voi Junction & Taveta Turnoff',
+    tariffUsd: 1490,
+    podSignedBy: null,
+    history: [
+      { time: 'Today, 05:30 AM', event: 'Daniel Kipchoge (KDD 615N) departed Kilindini Berth 14.' },
+      { time: 'Today, 09:30 AM', event: 'Branching west at Voi onto A23 highway toward Taveta / Holili OSBP.' }
+    ]
+  },
+  {
+    id: 'KMT-KE-8853',
+    country: 'Kenya',
+    receiverCompany: 'Tana River & Garissa Irrigation Scheme',
+    commodityId: 'rice',
+    commodityName: 'Pakistani & Indian Basmati Rice (Containerized)',
+    tons: 28,
+    containerType: '40ft High-Cube Container (FCL)',
+    containerNo: 'TGHU-9041822 (40ft HC)',
+    berth: 'Berth 16 - Kilindini Container Terminal',
+    destination: 'Garissa',
+    destinationLabel: 'Garissa Tana River Irrigation & Agro-Depot',
+    borderPost: 'Domestic (Kenya)',
+    eacSctEnabled: false,
+    c17bManifest: 'KRA-DOM-2026-44134',
+    driverId: 'KMT-DRV-17',
+    stage: 4,
+    progress: 86,
+    eta: 'Today, 12:40 PM EAT',
+    currentLocation: 'Garissa A3 Eastern Corridor',
+    tariffUsd: 2290,
+    podSignedBy: null,
+    history: [
+      { time: 'Yesterday, 03:30 PM', event: 'Victor Onyango (KDC 882W) departed Mombasa Port.' },
+      { time: 'Today, 09:40 AM', event: 'Approaching Garissa Tana River Depot on A3 highway.' }
+    ]
+  },
+  // --- PENDING DISPATCH ORDERS AT PORT OF MOMBASA ---
+  {
+    id: 'KMT-TZ-8854',
+    country: 'Tanzania',
+    receiverCompany: 'Tanga Coastal Grain & Agro-Processors Ltd',
+    commodityId: 'maize',
+    commodityName: 'Yellow Maize (Bulk Grain / 50kg Sacks)',
+    tons: 30,
+    containerType: '32-Ton Bulk Hopper / Tipper',
+    containerNo: 'MSKU-6612094 (Bulk Hopper)',
+    berth: 'Berth 11 - Grain Bulk Handlers (GBHL)',
+    destination: 'Tanga',
+    destinationLabel: 'Tanga Coastal Agro-Depot & Sisal/Grain Silos',
+    borderPost: 'Lunga Lunga / Horohoro OSBP',
+    eacSctEnabled: true,
+    c17bManifest: 'SCT-C17B-2026-90460',
+    driverId: null,
+    stage: 0,
+    progress: 0,
+    eta: 'Awaiting Kamata EAC Driver',
+    currentLocation: 'Port of Mombasa (Berth 11 Customs Cleared)',
+    tariffUsd: 1180,
+    podSignedBy: null,
+    history: [
+      { time: 'Today, 09:20 AM', event: 'Cross-border order KMT-TZ-8854 cleared KRA/TRA SCT at Berth 11.' }
+    ]
+  },
+  {
+    id: 'KMT-KE-8855',
+    country: 'Kenya',
+    receiverCompany: 'Trans-Nzoia Seed & Maize Farmers Kitale',
+    commodityId: 'fertilizer',
+    commodityName: 'DAP & Urea Agricultural Fertilizer (50kg Bags)',
+    tons: 32,
+    containerType: '32-Ton Bulk Hopper / Tipper',
+    containerNo: 'CMAU-8812044 (32T Flatbed)',
+    berth: 'Berth 14 - Kilindini Bulk Cargo Terminal',
+    destination: 'Kitale',
+    destinationLabel: 'Kitale Trans-Nzoia Seed & Maize Depot',
+    borderPost: 'Domestic (Kenya)',
+    eacSctEnabled: false,
+    c17bManifest: 'KRA-DOM-2026-44140',
+    driverId: null,
+    stage: 0,
+    progress: 0,
+    eta: 'Awaiting Kamata Truck Dispatch',
+    currentLocation: 'Port of Mombasa (Berth 14 Customs Cleared)',
+    tariffUsd: 2320,
+    podSignedBy: null,
+    history: [
+      { time: 'Today, 09:48 AM', event: 'Domestic order KMT-KE-8855 cleared at Berth 14; ready for dispatch.' }
+    ]
+  },
+  {
+    id: 'KMT-TZ-8856',
+    country: 'Tanzania',
+    receiverCompany: 'Arusha Northern Highlands Agro-Hub',
+    commodityId: 'rice',
+    commodityName: 'Pakistani & Indian Basmati Rice (Containerized)',
+    tons: 28,
+    containerType: '40ft High-Cube Container (FCL)',
+    containerNo: 'MSKU-1182930 (40ft HC)',
+    berth: 'Berth 16 - Kilindini Container Terminal',
+    destination: 'Arusha',
+    destinationLabel: 'Arusha Northern Highlands Agro-Hub (via Taveta OSBP)',
+    borderPost: 'Taveta / Holili OSBP',
+    eacSctEnabled: true,
+    c17bManifest: 'SCT-C17B-2026-90401',
+    driverId: 'KMT-DRV-22',
+    stage: 6,
+    progress: 100,
+    eta: 'Delivered Yesterday, 5:20 PM EAT',
+    currentLocation: 'Arusha Northern Highlands Agro-Hub',
+    tariffUsd: 1680,
+    podSignedBy: 'E. Mbowe (Arusha Agro-Hub Receiving Mgr)',
+    history: [
+      { time: '2 Days Ago, 08:00 AM', event: 'Boniface Kioko (KCX 952M) dispatched from Mombasa Port.' },
+      { time: 'Yesterday, 05:20 PM', event: 'Delivered 28T Basmati Rice at Arusha Hub; e-POD signed.' }
+    ]
+  }
+];
+
+// ============================================================================
+// 5. HELPER FUNCTIONS: COORDINATE INTERPOLATION & TURN-BY-TURN GUIDANCE
+// ============================================================================
+function getTruckCorridorCoordinates(destinationId, progress) {
+  const routeKeys = CORRIDOR_ROUTES[destinationId] || CORRIDOR_ROUTES.Nairobi;
+  const clamped = Math.max(0, Math.min(100, progress));
+
+  if (clamped <= 0) {
+    const start = CORRIDOR_NODES[routeKeys[0]];
+    return { ...start, nearestNode: start };
+  }
+  if (clamped >= 100) {
+    const end = CORRIDOR_NODES[routeKeys[routeKeys.length - 1]];
+    return { ...end, nearestNode: end };
+  }
+
+  const segments = routeKeys.length - 1;
+  const exactPos = (clamped / 100) * segments;
+  const segIdx = Math.min(Math.floor(exactPos), segments - 1);
+  const segRatio = exactPos - segIdx;
+
+  const nodeA = CORRIDOR_NODES[routeKeys[segIdx]];
+  const nodeB = CORRIDOR_NODES[routeKeys[segIdx + 1]];
+
+  return {
+    x: nodeA.x + (nodeB.x - nodeA.x) * segRatio,
+    y: nodeA.y + (nodeB.y - nodeA.y) * segRatio,
+    nearestNode: segRatio < 0.5 ? nodeA : nodeB
+  };
+}
+
+function buildDriverTurnByTurn(order) {
+  const routeKeys = CORRIDOR_ROUTES[order.destination] || CORRIDOR_ROUTES.Nairobi;
+  return routeKeys.map((key, idx) => {
+    const node = CORRIDOR_NODES[key];
+    let guidance = '';
+    if (idx === 0) {
+      guidance = 'Exit Kilindini Port Gate 18 via Kipevu Road; confirm KPA Gate Pass & e-Seal.';
+    } else if (node.type === 'osbp') {
+      guidance = `Enter EAC One-Stop Border Post (${node.name}). Present SCT-C17B manifest (${order.c17bManifest}), KRA/TRA e-Seal, and COMESA Yellow Card.`;
+    } else if (node.type === 'weighbridge') {
+      guidance = `Mandatory KeNHA static & multi-deck axle weighbridge scale at ${node.name}.`;
+    } else if (idx === routeKeys.length - 1) {
+      guidance = `Arrive at ${node.name}. Check in at Receiving Security Gate for depot weigh-in & digital e-POD signature.`;
+    } else if (node.country === 'TZ') {
+      guidance = `Proceed along ${node.highway} past ${node.name}. Observe TANROADS axle-load & 65 km/h heavy commercial limit.`;
+    } else {
+      guidance = `Continue along ${node.highway} past ${node.name}. Maintain Kamata convoy speed limit (65 km/h).`;
+    }
+
+    return {
+      step: idx + 1,
+      node,
+      guidance
+    };
+  });
+}
+
+// ============================================================================
+// 6. CUSTOM SVG BRAND LOGO FOR KAMATA EAST AFRICA
+// ============================================================================
+function KamataEmblem({ className = 'w-10 h-10' }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
+      <rect width="48" height="48" rx="12" fill="#064E3B" />
+      <rect x="2" y="2" width="44" height="44" rx="10" stroke="#10B981" strokeWidth="1.5" strokeOpacity="0.6" />
+      {/* Dual Cross-Border Corridor Chevrons */}
+      <path d="M11 33L21 24L11 15" stroke="#10B981" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M22 33L32 24L22 15" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Gold EAC Border Beacon */}
+      <circle cx="37" cy="24" r="4" fill="#D97706" stroke="#FEF3C7" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+// ============================================================================
+// 7. MAIN KAMATA EAST AFRICA APPLICATION COMPONENT
+// ============================================================================
+export default function App() {
+  const [activeView, setActiveView] = useState('dispatch');
+  const [orders, setOrders] = useState(INITIAL_ORDERS);
+  const [drivers, setDrivers] = useState(INITIAL_DRIVERS);
+
+  // Live Telemetry Simulation Toggle
+  const [isSimulating, setIsSimulating] = useState(true);
+
+  // Selection States
+  const [selectedOrderId, setSelectedOrderId] = useState('KMT-TZ-8841');
+  const [selectedDriverId, setSelectedDriverId] = useState('KMT-DRV-01');
+  const [highlightedMapOrderId, setHighlightedMapOrderId] = useState('KMT-TZ-8841');
+
+  // Filters & Search
+  const [mapCorridorFilter, setMapCorridorFilter] = useState('All East Africa (30)');
+  const [driverStatusFilter, setDriverStatusFilter] = useState('All (30)');
+  const [driverSearch, setDriverSearch] = useState('');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [countryFormFilter, setCountryFormFilter] = useState('ALL');
+
+  // Control Tower Cab Message
+  const [cabMessageDraft, setCabMessageDraft] = useState('');
+
+  // Toast Notification
+  const [toast, setToast] = useState(null);
+
+  // Booking Form State (Importer Portal)
+  const [bookingForm, setBookingForm] = useState({
+    receiverCompany: 'Dodoma Nala Agro-Processing & Silos Ltd',
+    commodityId: 'maize',
+    containerTypeId: '32T-Tipper',
+    tons: 30,
+    destination: 'Dodoma',
+    eacSctEnabled: true,
+    autoAssign: true
+  });
+
+  const notify = (title, message) => {
+    setToast({ title, message });
+    setTimeout(() => {
+      setToast((curr) => (curr && curr.title === title ? null : curr));
+    }, 4500);
+  };
+
+  // ==========================================================================
+  // LIVE CROSS-BORDER GPS TELEMETRY SIMULATION ENGINE
+  // ==========================================================================
+  useEffect(() => {
+    if (!isSimulating) return;
+
+    const timer = setInterval(() => {
+      setOrders((prevOrders) => {
+        const updatedOrders = prevOrders.map((ord) => {
+          if (!ord.driverId || ord.stage === 6 || ord.stage === 0) return ord;
+
+          const delta = ord.country === 'Tanzania' ? 0.95 : 1.15;
+          const nextProgress = Math.min(100, Number((ord.progress + delta).toFixed(1)));
+          const coords = getTruckCorridorCoordinates(ord.destination, nextProgress);
+
+          let nextStage = ord.stage;
+          let nextEta = ord.eta;
+          let podSignedBy = ord.podSignedBy;
+          let updatedHistory = ord.history;
+
+          if (nextProgress >= 100 && ord.stage < 6) {
+            nextStage = 6;
+            nextEta = 'Delivered Just Now';
+            podSignedBy = `${ord.destination} Depot Receiving Officer (e-POD)`;
+            updatedHistory = [
+              ...ord.history,
+              {
+                time: 'Just now',
+                event: `Delivered ${ord.tons}T at ${ord.destinationLabel}. Electronic e-POD signed.`
+              }
+            ];
+          } else if (nextProgress >= 88 && ord.stage < 5) {
+            nextStage = 5;
+            nextEta = 'Arriving in ~35 mins';
+            updatedHistory = [
+              ...ord.history,
+              {
+                time: 'Just now',
+                event: `Out for final depot delivery approaching ${ord.destination}.`
+              }
+            ];
+          } else if (coords.nearestNode.type === 'osbp' && ord.stage < 3) {
+            nextStage = 3;
+            updatedHistory = [
+              ...ord.history,
+              {
+                time: 'Just now',
+                event: `Arrived at ${coords.nearestNode.name} for joint KRA/TRA SCT clearance.`
+              }
+            ];
+          } else if (coords.nearestNode.country === 'TZ' && ord.stage < 4) {
+            nextStage = 4;
+            updatedHistory = [
+              ...ord.history,
+              {
+                time: 'Just now',
+                event: `Cleared ${ord.borderPost}; cruising on Tanzania highway (${coords.nearestNode.highway}).`
+              }
+            ];
+          } else if (nextProgress >= 12 && ord.stage < 2) {
+            nextStage = 2;
+            updatedHistory = [
+              ...ord.history,
+              {
+                time: 'Just now',
+                event: 'Departed Port of Mombasa onto Kenya corridor.'
+              }
+            ];
+          }
+
+          return {
+            ...ord,
+            progress: nextProgress,
+            stage: nextStage,
+            eta: nextEta,
+            podSignedBy,
+            currentLocation:
+              nextStage === 6 ? ord.destinationLabel : coords.nearestNode.name,
+            history: updatedHistory
+          };
+        });
+
+        // Sync 30-Driver Roster Statuses & Locations
+        setDrivers((prevDrivers) =>
+          prevDrivers.map((drv) => {
+            const activeOrd = updatedOrders.find((o) => o.driverId === drv.id && o.stage < 6);
+            if (!activeOrd) {
+              const justDone = updatedOrders.find(
+                (o) => o.driverId === drv.id && o.stage === 6 && o.eta === 'Delivered Just Now'
+              );
+              if (justDone && drv.status !== 'Delivered') {
+                return {
+                  ...drv,
+                  status: 'Delivered',
+                  speed: 0,
+                  location: justDone.destinationLabel
+                };
+              }
+              return drv;
+            }
+
+            const pos = getTruckCorridorCoordinates(activeOrd.destination, activeOrd.progress);
+            const atBorder = pos.nearestNode.type === 'osbp';
+            const inTz = pos.nearestNode.country === 'TZ';
+
+            return {
+              ...drv,
+              status: atBorder
+                ? 'At OSBP Border'
+                : inTz
+                ? 'In Transit - TZ'
+                : 'In Transit - KE',
+              speed: atBorder ? 0 : Math.floor(58 + Math.random() * 9),
+              location: pos.nearestNode.name
+            };
+          })
+        );
+
+        return updatedOrders;
+      });
+    }, 2600);
+
+    return () => clearInterval(timer);
+  }, [isSimulating]);
+
+  // ==========================================================================
+  // EXECUTIVE KPI METRICS
+  // ==========================================================================
+  const kpiStats = useMemo(() => {
+    const activeLoads = orders.filter((o) => o.stage < 6);
+    const tzActive = activeLoads.filter((o) => o.country === 'Tanzania').length;
+    const keActive = activeLoads.filter((o) => o.country === 'Kenya').length;
+    const totalTons = activeLoads.reduce((sum, o) => sum + Number(o.tons || 0), 0);
+    const utilizedDrivers = drivers.filter((d) => d.status !== 'Available at Port').length;
+    const availableDrivers = drivers.filter((d) => d.status === 'Available at Port').length;
+    const unassignedCount = orders.filter((o) => !o.driverId && o.stage < 6).length;
+
+    return {
+      activeTotal: activeLoads.length,
+      tzActive,
+      keActive,
+      totalTons,
+      utilizedDrivers,
+      availableDrivers,
+      unassignedCount,
+      avgOsbpTime: '1h 38m',
+      onTimeRate: '98.9%'
+    };
+  }, [orders, drivers]);
+
+  // ==========================================================================
+  // BOOKING CALCULATION PREVIEW (KES, TZS & USD)
+  // ==========================================================================
+  const bookingQuote = useMemo(() => {
+    const dest = DESTINATION_HUBS.find((d) => d.id === bookingForm.destination) || DESTINATION_HUBS[0];
+    const cont = CONTAINER_TYPES.find((c) => c.id === bookingForm.containerTypeId) || CONTAINER_TYPES[0];
+    const usd = Math.round(dest.usdRate * cont.multiplier);
+    const kes = usd * 129;
+    const tzs = usd * 2650;
+    return { dest, cont, usd, kes, tzs };
+  }, [bookingForm.destination, bookingForm.containerTypeId]);
+
+  // ==========================================================================
+  // USER ACTIONS: BOOK SHIPMENT, ASSIGN DRIVER, ADVANCE DRIVER STAGE
+  // ==========================================================================
+  const handleCreateOrder = (e) => {
+    e.preventDefault();
+    const comm = AGRICULTURAL_COMMODITIES.find((c) => c.id === bookingForm.commodityId) || AGRICULTURAL_COMMODITIES[0];
+    const dest = DESTINATION_HUBS.find((d) => d.id === bookingForm.destination) || DESTINATION_HUBS[0];
+    const cont = CONTAINER_TYPES.find((c) => c.id === bookingForm.containerTypeId) || CONTAINER_TYPES[0];
+    const isTz = dest.country === 'Tanzania';
+    const orderCode = `KMT-${isTz ? 'TZ' : 'KE'}-${Math.floor(8860 + Math.random() * 400)}`;
+
+    const readyDriver = bookingForm.autoAssign
+      ? drivers.find((d) => d.status === 'Available at Port')
+      : null;
+
+    const newOrder = {
+      id: orderCode,
+      country: dest.country,
+      receiverCompany: bookingForm.receiverCompany.trim() || 'East Africa Agro-Importers Ltd',
+      commodityId: comm.id,
+      commodityName: comm.name,
+      tons: Number(bookingForm.tons) || comm.defaultTons,
+      containerType: cont.label,
+      containerNo: `MSKU-${Math.floor(1000000 + Math.random() * 8999999)} (${cont.id})`,
+      berth: comm.berth,
+      destination: dest.id,
+      destinationLabel: dest.label,
+      borderPost: dest.borderPost,
+      eacSctEnabled: isTz ? bookingForm.eacSctEnabled : false,
+      c17bManifest: isTz
+        ? `SCT-C17B-2026-${Math.floor(90500 + Math.random() * 400)}`
+        : `KRA-DOM-2026-${Math.floor(44200 + Math.random() * 400)}`,
+      driverId: readyDriver ? readyDriver.id : null,
+      stage: readyDriver ? 1 : 0,
+      progress: readyDriver ? 4 : 0,
+      eta: readyDriver ? `Est. ${dest.estHours} hrs transit` : 'Awaiting Kamata Truck Dispatch',
+      currentLocation: readyDriver ? `Port of Mombasa (${comm.berth.split('-')[0].trim()})` : 'Port of Mombasa (KPA Released)',
+      tariffUsd: bookingQuote.usd,
+      podSignedBy: null,
+      history: [
+        { time: 'Just now', event: `Order ${orderCode} booked & KPA release verified at ${comm.berth}.` },
+        ...(isTz
+          ? [{ time: 'Just now', event: `EAC Single Customs Territory (C17B) pre-lodged for ${dest.borderPost}.` }]
+          : []),
+        ...(readyDriver
+          ? [
+              {
+                time: 'Just now',
+                event: `Auto-assigned Kamata Driver ${readyDriver.name} (${readyDriver.plate} • ${readyDriver.eacBadge}).`
+              }
+            ]
+          : [])
+      ]
+    };
+
+    setOrders((prev) => [newOrder, ...prev]);
+
+    if (readyDriver) {
+      setDrivers((prev) =>
+        prev.map((d) =>
+          d.id === readyDriver.id
+            ? {
+                ...d,
+                status: isTz ? 'In Transit - KE' : 'In Transit - KE',
+                assignedOrderId: orderCode,
+                location: `Port of Mombasa (${comm.berth.split('-')[0].trim()})`
+              }
+            : d
+        )
+      );
+      notify(
+        `Shipment ${orderCode} Booked & Dispatched!`,
+        `Assigned to ${readyDriver.name} (${readyDriver.plate}) for ${dest.country} delivery.`
+      );
+    } else {
+      notify(
+        `Shipment ${orderCode} Released at Port`,
+        `Queued in Kamata Control Tower for driver assignment.`
+      );
+    }
+
+    setSelectedOrderId(orderCode);
+    setHighlightedMapOrderId(orderCode);
+  };
+
+  const handleAssignDriver = (orderId, driverId) => {
+    const drv = drivers.find((d) => d.id === driverId);
+    const ord = orders.find((o) => o.id === orderId);
+    if (!drv || !ord) return;
+
+    const dest = DESTINATION_HUBS.find((d) => d.id === ord.destination) || DESTINATION_HUBS[0];
+
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              driverId: drv.id,
+              stage: 1,
+              progress: 5,
+              eta: `Est. ${dest.estHours} hrs transit`,
+              currentLocation: `Port of Mombasa (${o.berth.split('-')[0].trim()})`,
+              history: [
+                ...o.history,
+                {
+                  time: 'Just now',
+                  event: `Control Tower dispatched ${drv.name} (${drv.plate} • ${drv.eacBadge}). Loaded & sealed at Kilindini.`
+                }
+              ]
+            }
+          : o
+      )
+    );
+
+    setDrivers((prev) =>
+      prev.map((d) =>
+        d.id === drv.id
+          ? {
+              ...d,
+              status: 'In Transit - KE',
+              assignedOrderId: orderId,
+              location: `Port of Mombasa (${ord.berth.split('-')[0].trim()})`
+            }
+          : d
+      )
+    );
+
+    setHighlightedMapOrderId(orderId);
+    notify(
+      `Dispatched ${drv.name} (${drv.plate})`,
+      `Assigned to ${orderId} (${ord.tons}T → ${ord.destination}, ${ord.country}).`
+    );
+  };
+
+  const handleDriverAdvanceStage = (driverId, orderId) => {
+    const ord = orders.find((o) => o.id === orderId);
+    const drv = drivers.find((d) => d.id === driverId);
+    if (!ord || !drv || ord.stage >= 6) return;
+
+    const nextStage = ord.stage + 1;
+    const progressByStage = [0, 8, 35, 58, 78, 92, 100];
+    const nextProgress = Math.max(ord.progress, progressByStage[nextStage]);
+    const coords = getTruckCorridorCoordinates(ord.destination, nextProgress);
+
+    const stageMessages = {
+      1: `Cargo loaded & e-sealed at Mombasa Port by ${drv.name} (${drv.plate}).`,
+      2: `Departed Kilindini Gate 18 onto Kenya Highway Corridor.`,
+      3:
+        ord.country === 'Tanzania'
+          ? `Arrived at ${ord.borderPost}; TRA/KRA Single Customs Territory clearance active.`
+          : `Cleared regional KeNHA weighbridge & domestic transit hub.`,
+      4:
+        ord.country === 'Tanzania'
+          ? `Cleared ${ord.borderPost}! Proceeding on Tanzania highway toward ${ord.destination}.`
+          : `Proceeding along regional highway toward ${ord.destination}.`,
+      5: `Entered ${ord.destination} metro hub; out for final depot offload.`,
+      6: `Delivered ${ord.tons}T in full at ${ord.destinationLabel}. Digital e-POD signed.`
+    };
+
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              stage: nextStage,
+              progress: nextProgress,
+              eta: nextStage === 6 ? 'Delivered & e-POD Verified' : o.eta,
+              currentLocation: nextStage === 6 ? ord.destinationLabel : coords.nearestNode.name,
+              podSignedBy: nextStage === 6 ? `${ord.destination} Receiving Chief (Verified)` : null,
+              history: [...o.history, { time: 'Just now', event: stageMessages[nextStage] }]
+            }
+          : o
+      )
+    );
+
+    setDrivers((prev) =>
+      prev.map((d) => {
+        if (d.id !== driverId) return d;
+        if (nextStage === 6) {
+          return {
+            ...d,
+            status: 'Delivered',
+            speed: 0,
+            location: ord.destinationLabel
+          };
+        }
+        const isAtOsbp = nextStage === 3 && ord.country === 'Tanzania';
+        const isInTz = ord.country === 'Tanzania' && nextStage >= 4;
+        return {
+          ...d,
+          status: isAtOsbp ? 'At OSBP Border' : isInTz ? 'In Transit - TZ' : 'In Transit - KE',
+          speed: isAtOsbp ? 0 : 62,
+          location: coords.nearestNode.name
+        };
+      })
+    );
+
+    notify(
+      nextStage === 6 ? `e-POD Captured: ${ord.id}` : `Checkpoint Confirmed: ${AMAZON_7_STAGES[nextStage].shortTitle}`,
+      stageMessages[nextStage]
+    );
+  };
+
+  const handleSendCabMessage = (e) => {
+    e.preventDefault();
+    if (!cabMessageDraft.trim()) return;
+    const drv = drivers.find((d) => d.id === selectedDriverId);
+    if (!drv) return;
+
+    const activeOrd = orders.find((o) => o.driverId === drv.id && o.stage < 6);
+    if (activeOrd) {
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === activeOrd.id
+            ? {
+                ...o,
+                history: [
+                  ...o.history,
+                  { time: 'Control Tower Dispatch', event: `Instruction to ${drv.name}: "${cabMessageDraft.trim()}"` }
+                ]
+              }
+            : o
+        )
+      );
+    }
+
+    notify(
+      `Sent to ${drv.name} (${drv.plate})`,
+      `"${cabMessageDraft.trim()}" transmitted to EAC cab terminal.`
+    );
+    setCabMessageDraft('');
+  };
+
+  // ==========================================================================
+  // FILTERED COLLECTIONS
+  // ==========================================================================
+  const filteredOrders = useMemo(() => {
+    const q = orderSearch.toLowerCase().trim();
+    if (!q) return orders;
+    return orders.filter(
+      (o) =>
+        o.id.toLowerCase().includes(q) ||
+        o.country.toLowerCase().includes(q) ||
+        o.receiverCompany.toLowerCase().includes(q) ||
+        o.destination.toLowerCase().includes(q) ||
+        o.commodityName.toLowerCase().includes(q)
+    );
+  }, [orders, orderSearch]);
+
+  const filteredDrivers = useMemo(() => {
+    return drivers.filter((d) => {
+      const statusOk =
+        driverStatusFilter === 'All (30)' || d.status === driverStatusFilter;
+      const q = driverSearch.toLowerCase().trim();
+      const textOk =
+        !q ||
+        d.name.toLowerCase().includes(q) ||
+        d.id.toLowerCase().includes(q) ||
+        d.plate.toLowerCase().includes(q) ||
+        d.location.toLowerCase().includes(q) ||
+        (d.assignedOrderId && d.assignedOrderId.toLowerCase().includes(q));
+      return statusOk && textOk;
+    });
+  }, [drivers, driverStatusFilter, driverSearch]);
+
+  const mapVisibleOrders = useMemo(() => {
+    return orders.filter((o) => {
+      if (!o.driverId || o.stage >= 6) return false;
+      const drv = drivers.find((d) => d.id === o.driverId);
+      if (mapCorridorFilter === 'Tanzania Cross-Border') return o.country === 'Tanzania';
+      if (mapCorridorFilter === 'Kenya Domestic') return o.country === 'Kenya';
+      if (mapCorridorFilter === 'At OSBP Border') return drv?.status === 'At OSBP Border';
+      return true;
+    });
+  }, [orders, drivers, mapCorridorFilter]);
+
+  const activeTrackedOrder = orders.find((o) => o.id === selectedOrderId) || orders[0];
+  const activeTrackedDriver = activeTrackedOrder?.driverId
+    ? drivers.find((d) => d.id === activeTrackedOrder.driverId)
+    : null;
+
+  const activeCabDriver = drivers.find((d) => d.id === selectedDriverId) || drivers[0];
+  const activeCabOrder =
+    orders.find((o) => o.driverId === activeCabDriver.id && o.stage < 6) ||
+    orders.find((o) => o.driverId === activeCabDriver.id);
+
+  // ==========================================================================
+  // RENDER UI
+  // ============================================================================
+  return (
+    <div className="min-h-screen bg-[#F1F5F9] text-[#0F172A] font-sans flex flex-col">
+      {/* ====================================================================
+          TOP NAVIGATION HEADER (KAMATA EAST AFRICA)
+      ==================================================================== */}
+      <header className="bg-[#0F172A] text-white sticky top-0 z-40 shadow-lg border-b border-emerald-900/70">
+        <div className="max-w-[1660px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          {/* Kamata Brand Emblem & Title */}
+          <div className="flex items-center gap-3">
+            <KamataEmblem className="w-10 h-10 shrink-0 shadow-md" />
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-black text-xl tracking-tight text-white">KAMATA</span>
+                <span className="text-[11px] font-extrabold uppercase tracking-wider bg-[#064E3B] text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-md">
+                  Kenya & Tanzania
+                </span>
+              </div>
+              <p className="text-xs text-slate-300 hidden sm:block">
+                East Africa Port-to-Depot Logistics • Kenya & Tanzania
+              </p>
+            </div>
+          </div>
+
+          {/* 3-Role Navigation Tabs */}
+          <nav className="flex items-center bg-slate-900/95 p-1 rounded-xl border border-slate-700/80">
+            <button
+              onClick={() => setActiveView('customer')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+                activeView === 'customer'
+                  ? 'bg-[#047857] text-white shadow-sm'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <ShoppingCart className="w-4 h-4" />
+              <span>Importer Portal</span>
+            </button>
+
+            <button
+              onClick={() => setActiveView('dispatch')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+                activeView === 'dispatch'
+                  ? 'bg-[#1E3A8A] text-white shadow-sm'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              <span>Control Tower (30 Fleet)</span>
+              {kpiStats.unassignedCount > 0 && (
+                <span className="bg-[#D97706] text-white text-[11px] font-black px-1.5 py-0.2 rounded-full">
+                  {kpiStats.unassignedCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setActiveView('driver')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
+                activeView === 'driver'
+                  ? 'bg-[#047857] text-white shadow-sm'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <Smartphone className="w-4 h-4" />
+              <span>Driver Companion</span>
+            </button>
+          </nav>
+
+          {/* Live Simulation Play/Pause Toggle */}
+          <button
+            onClick={() => setIsSimulating((s) => !s)}
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${
+              isSimulating
+                ? 'bg-[#064E3B] text-emerald-200 border-emerald-500/50 hover:bg-emerald-900'
+                : 'bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700'
+            }`}
+          >
+            {isSimulating ? (
+              <>
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                <Pause className="w-3.5 h-3.5" />
+                <span>EAC Live GPS: ON</span>
+              </>
+            ) : (
+              <>
+                <Play className="w-3.5 h-3.5" />
+                <span>Resume GPS Sim</span>
+              </>
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* NON-BLOCKING TOAST NOTIFICATION */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 max-w-md bg-[#0F172A] text-white border-l-4 border-emerald-500 rounded-xl shadow-2xl p-4 flex items-start gap-3">
+          <div className="bg-[#064E3B] text-emerald-300 p-2 rounded-lg mt-0.5">
+            <CheckCircle2 className="w-5 h-5" />
+          </div>
+          <div className="flex-1">
+            <h4 className="font-extrabold text-sm text-white">{toast.title}</h4>
+            <p className="text-xs text-slate-300 mt-1 leading-relaxed">{toast.message}</p>
+          </div>
+          <button
+            onClick={() => setToast(null)}
+            className="text-slate-400 hover:text-white text-xs font-bold px-1"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* ====================================================================
+          EXECUTIVE KPI STRIP (CROSS-BORDER & DOMESTIC TELEMETRY)
+      ==================================================================== */}
+      <section className="bg-white border-b border-slate-200">
+        <div className="max-w-[1660px] mx-auto px-4 py-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
+            <div className="p-2.5 rounded-lg bg-[#1E3A8A] text-white">
+              <Globe className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">
+                Active KE & TZ Loads
+              </span>
+              <span className="text-base font-black text-[#0F172A]">
+                {kpiStats.activeTotal}{' '}
+                <span className="text-xs font-bold text-[#047857]">
+                  ({kpiStats.tzActive} TZ • {kpiStats.keActive} KE)
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
+            <div className="p-2.5 rounded-lg bg-[#047857] text-white">
+              <Weight className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">
+                Agri-Cargo Moving
+              </span>
+              <span className="text-base font-black text-[#0F172A]">{kpiStats.totalTons} Metric Tons</span>
+            </div>
+          </div>
+
+          <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
+            <div className="p-2.5 rounded-lg bg-[#064E3B] text-white">
+              <Truck className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">
+                30-Driver Utilization
+              </span>
+              <span className="text-base font-black text-[#0F172A]">
+                {kpiStats.utilizedDrivers} / 30 Active{' '}
+                <span className="text-xs font-bold text-slate-500">({kpiStats.availableDrivers} Ready)</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
+            <div className="p-2.5 rounded-lg bg-amber-100 text-[#D97706]">
+              <Landmark className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">
+                Avg OSBP Border Time
+              </span>
+              <span className="text-base font-black text-[#D97706]">{kpiStats.avgOsbpTime}</span>
+            </div>
+          </div>
+
+          <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
+            <div className="p-2.5 rounded-lg bg-emerald-100 text-[#047857]">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">
+                EAC On-Time Delivery
+              </span>
+              <span className="text-base font-black text-[#047857]">{kpiStats.onTimeRate}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          MAIN WORKSPACE VIEWS
+      ==================================================================== */}
+      <main className="flex-1 max-w-[1660px] w-full mx-auto px-4 py-6">
+        {/* ==================================================================
+            VIEW 1: IMPORTER ORDERING & AMAZON-STYLE 7-STAGE TRACKING PORTAL
+        ================================================================== */}
+        {activeView === 'customer' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* LEFT COLUMN: BOOK NEW PORT-TO-DEPOT SHIPMENT + DIRECTORY */}
+            <div className="lg:col-span-4 space-y-6">
+              {/* Booking Form */}
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="bg-[#064E3B] text-white px-5 py-4 flex items-center justify-between">
+                  <div>
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
+                      Mombasa Port (Kilindini) Dispatch
+                    </span>
+                    <h2 className="text-base font-extrabold flex items-center gap-2 mt-0.5">
+                      <Plus className="w-4 h-4 text-emerald-300" />
+                      Book Kenya or Tanzania Delivery
+                    </h2>
+                  </div>
+                  <Anchor className="w-6 h-6 text-emerald-300/80" />
+                </div>
+
+                <form onSubmit={handleCreateOrder} className="p-5 space-y-4">
+                  {/* Country Filter Tabs for Destination Selection */}
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-1.5">
+                      1. Destination Country & Inland Depot
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl mb-2">
+                      {['ALL', 'Kenya', 'Tanzania'].map((tab) => (
+                        <button
+                          type="button"
+                          key={tab}
+                          onClick={() => {
+                            setCountryFormFilter(tab);
+                            if (tab === 'Tanzania' && bookingQuote.dest.country !== 'Tanzania') {
+                              setBookingForm({ ...bookingForm, destination: 'DarEsSalaam' });
+                            } else if (tab === 'Kenya' && bookingQuote.dest.country !== 'Kenya') {
+                              setBookingForm({ ...bookingForm, destination: 'Nairobi' });
+                            }
+                          }}
+                          className={`py-1.5 rounded-lg text-xs font-extrabold transition-all ${
+                            countryFormFilter === tab
+                              ? 'bg-[#0F172A] text-white shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          {tab === 'ALL' ? 'All East Africa' : tab}
+                        </button>
+                      ))}
+                    </div>
+
+                    <select
+                      value={bookingForm.destination}
+                      onChange={(e) => setBookingForm({ ...bookingForm, destination: e.target.value })}
+                      className="w-full px-3 py-2.5 text-xs sm:text-sm font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#047857]"
+                    >
+                      {DESTINATION_HUBS.filter(
+                        (d) => countryFormFilter === 'ALL' || d.country === countryFormFilter
+                      ).map((d) => (
+                        <option key={d.id} value={d.id}>
+                          [{d.country.toUpperCase()}] {d.label} ({d.distanceKm} km)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-1">
+                      2. Receiver Company / Agricultural Mill
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={bookingForm.receiverCompany}
+                      onChange={(e) => setBookingForm({ ...bookingForm, receiverCompany: e.target.value })}
+                      className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#047857]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-1">
+                      3. Agricultural Import Commodity
+                    </label>
+                    <select
+                      value={bookingForm.commodityId}
+                      onChange={(e) => {
+                        const found = AGRICULTURAL_COMMODITIES.find((c) => c.id === e.target.value);
+                        setBookingForm({
+                          ...bookingForm,
+                          commodityId: e.target.value,
+                          tons: found ? found.defaultTons : 30
+                        });
+                      }}
+                      className="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#047857]"
+                    >
+                      {AGRICULTURAL_COMMODITIES.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-1">
+                        Equipment / Container
+                      </label>
+                      <select
+                        value={bookingForm.containerTypeId}
+                        onChange={(e) =>
+                          setBookingForm({ ...bookingForm, containerTypeId: e.target.value })
+                        }
+                        className="w-full px-2.5 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#047857]"
+                      >
+                        {CONTAINER_TYPES.map((ct) => (
+                          <option key={ct.id} value={ct.id}>
+                            {ct.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-1">
+                        Net Payload (Tons)
+                      </label>
+                      <input
+                        type="number"
+                        min="12"
+                        max="34"
+                        required
+                        value={bookingForm.tons}
+                        onChange={(e) => setBookingForm({ ...bookingForm, tons: e.target.value })}
+                        className="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#047857]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Automatic Multi-Currency Freight Tariff Box (USD / KES / TZS) */}
+                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-slate-500">Border Crossing:</span>
+                      <span
+                        className={`font-extrabold ${
+                          bookingQuote.dest.country === 'Tanzania'
+                            ? 'text-[#D97706]'
+                            : 'text-[#047857]'
+                        }`}
+                      >
+                        {bookingQuote.dest.borderPost}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200">
+                      <span className="font-extrabold text-slate-700">Estimated Freight Tariff:</span>
+                      <span className="font-black text-sm text-[#1E3A8A]">
+                        ${bookingQuote.usd.toLocaleString()} USD
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-[11px] font-semibold text-slate-500">
+                      <span>KES {bookingQuote.kes.toLocaleString()}</span>
+                      <span>TZS {bookingQuote.tzs.toLocaleString()}</span>
+                    </div>
+                  </div>
+
+                  {/* EAC Single Customs Territory Toggle */}
+                  {bookingQuote.dest.country === 'Tanzania' && (
+                    <label className="flex items-center gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={bookingForm.eacSctEnabled}
+                        onChange={(e) =>
+                          setBookingForm({ ...bookingForm, eacSctEnabled: e.target.checked })
+                        }
+                        className="w-4 h-4 accent-[#D97706] rounded"
+                      />
+                      <span className="text-xs font-extrabold text-amber-950">
+                        Pre-Lodge EAC Single Customs Territory (SCT C17B) for Fast-Track OSBP Clearance
+                      </span>
+                    </label>
+                  )}
+
+                  <label className="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={bookingForm.autoAssign}
+                      onChange={(e) => setBookingForm({ ...bookingForm, autoAssign: e.target.checked })}
+                      className="w-4 h-4 accent-[#047857] rounded"
+                    />
+                    <span className="text-xs font-bold text-[#064E3B]">
+                      Auto-Assign Available Mombasa Truck ({kpiStats.availableDrivers} EAC drivers ready)
+                    </span>
+                  </label>
+
+                  <button
+                    type="submit"
+                    className="w-full py-3 px-4 rounded-xl bg-[#047857] hover:bg-[#064E3B] text-white font-extrabold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
+                  >
+                    <Package className="w-4 h-4" />
+                    <span>Confirm Port Release & Book Freight</span>
+                  </button>
+                </form>
+              </div>
+
+              {/* Active & Completed Orders Directory */}
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <h3 className="text-sm font-extrabold text-[#0F172A]">
+                    East Africa Shipments ({orders.length})
+                  </h3>
+                  <div className="relative w-44">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                    <input
+                      type="text"
+                      placeholder="Search KMT-TZ / KE..."
+                      value={orderSearch}
+                      onChange={(e) => setOrderSearch(e.target.value)}
+                      className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-[#047857]"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+                  {filteredOrders.map((ord) => {
+                    const isSelected = ord.id === activeTrackedOrder?.id;
+                    return (
+                      <button
+                        key={ord.id}
+                        onClick={() => setSelectedOrderId(ord.id)}
+                        className={`w-full text-left p-3 rounded-xl border transition-all ${
+                          isSelected
+                            ? 'border-[#047857] bg-emerald-50/70 shadow-xs'
+                            : 'border-slate-200 hover:border-slate-300 bg-white'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-black text-xs text-[#0F172A]">{ord.id}</span>
+                            <span
+                              className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${
+                                ord.country === 'Tanzania'
+                                  ? 'bg-amber-100 text-amber-900'
+                                  : 'bg-blue-100 text-[#1E3A8A]'
+                              }`}
+                            >
+                              {ord.country}
+                            </span>
+                          </div>
+                          <span
+                            className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                              ord.stage === 6
+                                ? 'bg-emerald-100 text-[#064E3B]'
+                                : ord.driverId
+                                ? 'bg-slate-900 text-white'
+                                : 'bg-rose-100 text-rose-800'
+                            }`}
+                          >
+                            {ord.stage === 6
+                              ? 'Delivered'
+                              : ord.driverId
+                              ? `${Math.round(ord.progress)}%`
+                              : 'Unassigned'}
+                          </span>
+                        </div>
+                        <p className="text-xs font-bold text-slate-800 mt-1 truncate">{ord.commodityName}</p>
+                        <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1">
+                          <span>Mombasa → {ord.destination}</span>
+                          <span className="font-extrabold text-slate-700">{ord.tons}T</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN: AMAZON-STYLE 7-STAGE LIVE ORDER TRACKING */}
+            <div className="lg:col-span-8 space-y-6">
+              {activeTrackedOrder && (
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                  {/* Amazon-Style Tracking Header */}
+                  <div className="bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#064E3B] text-white p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2.5 py-1 rounded-md bg-emerald-500 text-slate-950 font-black text-xs">
+                            {activeTrackedOrder.id}
+                          </span>
+                          <span
+                            className={`px-2.5 py-1 rounded-md text-xs font-black uppercase ${
+                              activeTrackedOrder.country === 'Tanzania'
+                                ? 'bg-[#D97706] text-white'
+                                : 'bg-sky-500 text-slate-950'
+                            }`}
+                          >
+                            {activeTrackedOrder.country === 'Tanzania'
+                              ? `Cross-Border Tanzania (${activeTrackedOrder.borderPost})`
+                              : 'Kenya Domestic Corridor'}
+                          </span>
+                        </div>
+                        <h1 className="text-xl sm:text-2xl font-black text-white mt-2.5">
+                          {activeTrackedOrder.stage === 6
+                            ? `Delivered to ${activeTrackedOrder.destinationLabel}`
+                            : `Estimated Arrival: ${activeTrackedOrder.eta}`}
+                        </h1>
+                        <p className="text-sm text-slate-200 mt-1">
+                          {activeTrackedOrder.tons} Tons • {activeTrackedOrder.commodityName} (
+                          {activeTrackedOrder.containerNo})
+                        </p>
+                      </div>
+
+                      <div className="bg-white/10 backdrop-blur-xs border border-white/20 rounded-xl px-4 py-3 text-right">
+                        <span className="text-[10px] uppercase tracking-wider text-emerald-300 font-extrabold block">
+                          Consignee / Receiver
+                        </span>
+                        <span className="text-sm font-extrabold text-white">
+                          {activeTrackedOrder.receiverCompany}
+                        </span>
+                        <span className="text-xs text-blue-200 block mt-0.5">
+                          Tariff: ${activeTrackedOrder.tariffUsd?.toLocaleString()} USD
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 7-STAGE VISUAL AMAZON PROGRESS STEPPER */}
+                    <div className="mt-6 pt-5 border-t border-white/15">
+                      <div className="grid grid-cols-2 sm:grid-cols-7 gap-2">
+                        {AMAZON_7_STAGES.map((st) => {
+                          const isDone = activeTrackedOrder.stage >= st.id;
+                          const isCurrent = activeTrackedOrder.stage === st.id;
+                          const isOsbpStage = st.id === 3;
+
+                          const stageLabel =
+                            isOsbpStage && activeTrackedOrder.country === 'Kenya'
+                              ? 'Domestic Hub Verified'
+                              : st.shortTitle;
+
+                          return (
+                            <div
+                              key={st.id}
+                              className={`p-2 rounded-xl border transition-all ${
+                                isCurrent
+                                  ? isOsbpStage && activeTrackedOrder.country === 'Tanzania'
+                                    ? 'bg-amber-500/30 border-amber-400'
+                                    : 'bg-emerald-500/25 border-emerald-400'
+                                  : isDone
+                                  ? 'bg-white/10 border-white/20'
+                                  : 'bg-slate-900/45 border-white/10 opacity-55'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between mb-1">
+                                <span
+                                  className={`w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center ${
+                                    isDone
+                                      ? isOsbpStage && activeTrackedOrder.country === 'Tanzania'
+                                        ? 'bg-[#D97706] text-white'
+                                        : 'bg-emerald-400 text-slate-950'
+                                      : 'bg-slate-700 text-slate-300'
+                                  }`}
+                                >
+                                  {isDone ? <Check className="w-3 h-3 stroke-[3]" /> : st.id + 1}
+                                </span>
+                                {isCurrent && (
+                                  <span className="text-[9px] font-black uppercase bg-white text-slate-950 px-1.5 py-0.2 rounded">
+                                    Now
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[11px] font-extrabold text-white leading-tight">
+                                {stageLabel}
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Corridor Distance Bar */}
+                      <div className="mt-4">
+                        <div className="flex justify-between text-xs font-bold mb-1.5">
+                          <span className="text-emerald-300">Port of Mombasa (KE)</span>
+                          <span className="text-white">
+                            {Math.round(activeTrackedOrder.progress)}% Completed
+                          </span>
+                          <span className="text-amber-300">
+                            {activeTrackedOrder.destination} ({activeTrackedOrder.country})
+                          </span>
+                        </div>
+                        <div className="w-full h-3 bg-slate-900/80 rounded-full overflow-hidden p-0.5 border border-white/15">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 transition-all duration-700"
+                            style={{ width: `${activeTrackedOrder.progress}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* DETAILS GRID: EAC CUSTOMS CARD, HISTORY LOG & DRIVER CREDENTIALS */}
+                  <div className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
+                    <div className="md:col-span-7 space-y-5">
+                      {/* EAC Customs & Cross-Border Document Status Card */}
+                      <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-black uppercase tracking-wider text-[#1E3A8A] flex items-center gap-1.5">
+                            <FileCheck2 className="w-4 h-4 text-[#047857]" />
+                            {activeTrackedOrder.country === 'Tanzania'
+                              ? 'EAC Cross-Border Customs & OSBP Compliance'
+                              : 'Kenya Port & Corridor Compliance'}
+                          </span>
+                          <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#064E3B]">
+                            Verified Active
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                          <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                            <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                              SCT / KRA Manifest
+                            </span>
+                            <span className="font-extrabold text-[#0F172A] mt-0.5 block">
+                              {activeTrackedOrder.c17bManifest}
+                            </span>
+                          </div>
+                          <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                            <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                              Phytosanitary Cert
+                            </span>
+                            <span className="font-extrabold text-[#047857] mt-0.5 block">
+                              {activeTrackedOrder.country === 'Tanzania'
+                                ? 'KEBS & TBS Cleared'
+                                : 'KEBS & KEPHIS OK'}
+                            </span>
+                          </div>
+                          <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                            <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                              Regional Insurance
+                            </span>
+                            <span className="font-extrabold text-[#D97706] mt-0.5 block">
+                              COMESA Yellow Card
+                            </span>
+                          </div>
+                        </div>
+
+                        {activeTrackedOrder.podSignedBy && (
+                          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-between">
+                            <span className="text-xs font-extrabold text-[#064E3B]">
+                              ✓ Electronic e-POD Signed:
+                            </span>
+                            <span className="text-xs font-black text-[#047857]">
+                              {activeTrackedOrder.podSignedBy}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Timestamped Scan History */}
+                      <div>
+                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">
+                          Live Corridor Scan & Checkpoint History
+                        </h3>
+                        <div className="relative pl-5 border-l-2 border-emerald-600/40 space-y-4">
+                          {[...activeTrackedOrder.history].reverse().map((ev, i) => (
+                            <div key={i} className="relative">
+                              <span
+                                className={`absolute -left-[25px] top-1 w-3 h-3 rounded-full border-2 ${
+                                  i === 0
+                                    ? 'bg-[#047857] border-[#047857] ring-4 ring-emerald-100'
+                                    : 'bg-white border-slate-400'
+                                }`}
+                              />
+                              <span className="text-[11px] font-extrabold text-[#1E3A8A] block">
+                                {ev.time}
+                              </span>
+                              <p className="text-xs font-semibold text-slate-800 mt-0.5">{ev.event}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right 5 Cols: Assigned Cross-Border Driver Card */}
+                    <div className="md:col-span-5 space-y-4">
+                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">
+                        Assigned Kamata Fleet Operator
+                      </h3>
+
+                      {activeTrackedDriver ? (
+                        <div className="p-5 rounded-2xl border border-slate-200 bg-[#F8FAFC] space-y-4">
+                          <div className="flex items-center gap-3.5">
+                            <div className="w-12 h-12 rounded-xl bg-[#064E3B] text-white font-black flex items-center justify-center text-base shadow-xs">
+                              {activeTrackedDriver.name
+                                .split(' ')
+                                .map((n) => n[0])
+                                .join('')}
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[10px] font-black uppercase tracking-wider text-[#047857]">
+                                  {activeTrackedDriver.id}
+                                </span>
+                                <span className="text-[10px] font-black bg-amber-100 text-amber-900 px-1.5 py-0.2 rounded">
+                                  {activeTrackedDriver.eacBadge}
+                                </span>
+                              </div>
+                              <h4 className="font-black text-base text-[#0F172A]">
+                                {activeTrackedDriver.name}
+                              </h4>
+                              <p className="text-xs font-bold text-[#1E3A8A]">
+                                {activeTrackedDriver.plate} • {activeTrackedDriver.model}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2.5 text-xs">
+                            <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                              <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                                Driver Phone
+                              </span>
+                              <span className="font-extrabold text-slate-800">{activeTrackedDriver.phone}</span>
+                            </div>
+                            <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                              <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                                Telemetry Speed
+                              </span>
+                              <span className="font-extrabold text-[#047857]">
+                                {activeTrackedDriver.speed} km/h • {activeTrackedDriver.fuel}% Fuel
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="bg-white p-3 rounded-xl border border-slate-200 text-xs">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                              Live GPS Position
+                            </span>
+                            <span className="font-extrabold text-[#0F172A] mt-0.5 block">
+                              {activeTrackedOrder.currentLocation}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-col gap-2">
+                            <button
+                              onClick={() => {
+                                setSelectedDriverId(activeTrackedDriver.id);
+                                setActiveView('driver');
+                              }}
+                              className="w-full py-2.5 px-3 rounded-xl bg-[#047857] hover:bg-[#064E3B] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-all"
+                            >
+                              <Smartphone className="w-4 h-4" />
+                              <span>Open Driver Turn-by-Turn Cab</span>
+                            </button>
+
+                            <button
+                              onClick={() => {
+                                setHighlightedMapOrderId(activeTrackedOrder.id);
+                                setActiveView('dispatch');
+                              }}
+                              className="w-full py-2.5 px-3 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-all"
+                            >
+                              <MapPin className="w-4 h-4" />
+                              <span>Track on Kenya–Tanzania Map</span>
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="p-5 rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/70 text-center space-y-2.5">
+                          <Clock className="w-8 h-8 text-[#D97706] mx-auto" />
+                          <h4 className="font-extrabold text-sm text-[#0F172A]">
+                            Awaiting Control Tower Dispatch
+                          </h4>
+                          <p className="text-xs text-slate-600">
+                            Cargo is cleared at Kilindini Port. Assign one of {kpiStats.availableDrivers} ready EAC drivers in Control Tower.
+                          </p>
+                          <button
+                            onClick={() => setActiveView('dispatch')}
+                            className="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white font-extrabold text-xs"
+                          >
+                            Assign Driver in Control Tower →
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ==================================================================
+            VIEW 2: KAMATA CONTROL TOWER (DUAL-COUNTRY MAP + 30-DRIVER FLEET)
+        ================================================================== */}
+        {activeView === 'dispatch' && (
+          <div className="space-y-6">
+            {/* TOP GRID: INTERACTIVE KENYA & TANZANIA CORRIDOR MAP + DISPATCH QUEUE */}
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+              {/* Dual-Country Vector SVG Map */}
+              <div className="xl:col-span-8 bg-[#0F172A] rounded-2xl shadow-md border border-slate-800 overflow-hidden flex flex-col">
+                <div className="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <h2 className="text-white font-black text-sm sm:text-base">
+                        East Africa Cross-Border Corridor Map (Kenya & Tanzania)
+                      </h2>
+                    </div>
+                    <p className="text-xs text-slate-400">
+                      Click any live truck marker across Kenya or Tanzania to inspect cargo, border post, and speed
+                    </p>
+                  </div>
+
+                  {/* Map Filter Pills */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {['All East Africa (30)', 'Tanzania Cross-Border', 'Kenya Domestic', 'At OSBP Border'].map(
+                      (pill) => (
+                        <button
+                          key={pill}
+                          onClick={() => setMapCorridorFilter(pill)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all ${
+                            mapCorridorFilter === pill
+                              ? 'bg-[#047857] text-white'
+                              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                          }`}
+                        >
+                          {pill}
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+
+                {/* High-Precision Kenya & Tanzania SVG Map */}
+                <div className="relative w-full bg-[#09111E] p-2">
+                  <svg viewBox="0 0 920 555" className="w-full h-auto max-h-[470px] select-none">
+                    <defs>
+                      <pattern id="eacGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" strokeWidth="0.75" />
+                      </pattern>
+                    </defs>
+                    <rect width="920" height="555" fill="url(#eacGrid)" />
+
+                    {/* Indian Ocean Coastline (Kenya & Tanzania) */}
+                    <path
+                      d="M 760 120 Q 725 220 695 270 Q 672 340 672 445 Q 695 505 725 555 L 920 555 L 920 120 Z"
+                      fill="#1E3A8A"
+                      opacity="0.4"
+                    />
+                    <text x="765" y="340" fill="#38BDF8" fontSize="11" fontWeight="bold" opacity="0.75">
+                      INDIAN OCEAN
+                    </text>
+
+                    {/* Lake Victoria (Shared by Kenya, Tanzania & Uganda) */}
+                    <path
+                      d="M 225 130 Q 285 115 322 142 Q 315 215 285 268 Q 225 260 212 200 Z"
+                      fill="#1E3A8A"
+                      opacity="0.55"
+                      stroke="#38BDF8"
+                      strokeWidth="1"
+                      strokeOpacity="0.4"
+                    />
+                    <text x="235" y="198" fill="#7DD3FC" fontSize="9.5" fontWeight="bold">
+                      LAKE VICTORIA
+                    </text>
+
+                    {/* Kenya – Tanzania International Border Line */}
+                    <polyline
+                      points="318,192 472,222 556,256 662,308"
+                      fill="none"
+                      stroke="#D97706"
+                      strokeWidth="2.5"
+                      strokeDasharray="6 4"
+                      opacity="0.9"
+                    />
+                    <text x="415" y="65" fill="#94A3B8" fontSize="14" fontWeight="900" opacity="0.35">
+                      REPUBLIC OF KENYA
+                    </text>
+                    <text x="410" y="315" fill="#94A3B8" fontSize="14" fontWeight="900" opacity="0.35">
+                      UNITED REPUBLIC OF TANZANIA
+                    </text>
+
+                    {/* Mount Kilimanjaro Landmark */}
+                    <polygon points="535,246 544,230 553,246" fill="#E2E8F0" opacity="0.75" />
+                    <text x="544" y="225" textAnchor="middle" fill="#CBD5E1" fontSize="8.5" fontWeight="bold">
+                      Mt. Kilimanjaro
+                    </text>
+
+                    {/* === HIGHWAY CORRIDORS === */}
+                    {/* 1. Kenya Northern & Rift Corridor: Mombasa -> Nairobi -> Nakuru -> Eldoret -> Kitale / Busia */}
+                    <polyline
+                      points="695,268 662,252 605,235 562,205 505,175 472,162 432,142 400,124 345,92 332,65"
+                      fill="none"
+                      stroke="#10B981"
+                      strokeWidth="3"
+                      opacity="0.7"
+                    />
+                    {/* Eldoret -> Busia/Malaba & Nakuru -> Kisumu */}
+                    <polyline points="345,92 292,105" fill="none" stroke="#10B981" strokeWidth="2.5" opacity="0.65" />
+                    <polyline points="400,124 325,136" fill="none" stroke="#10B981" strokeWidth="2.5" opacity="0.65" />
+
+                    {/* 2. Kenya Mount Kenya / Northern / Eastern: Nairobi -> Nyeri -> Isiolo / Meru / Garissa */}
+                    <polyline points="472,162 492,126 525,95" fill="none" stroke="#10B981" strokeWidth="2.2" opacity="0.6" />
+                    <polyline points="492,126 552,118" fill="none" stroke="#10B981" strokeWidth="2.2" opacity="0.6" />
+                    <polyline points="492,126 655,145" fill="none" stroke="#10B981" strokeWidth="2.2" opacity="0.6" />
+
+                    {/* 3. Coastal Corridor (via Lunga Lunga OSBP): Mombasa -> Tanga -> Dar -> Morogoro -> Dodoma & Mbeya */}
+                    <polyline
+                      points="695,268 662,308 655,356 668,442 575,432 478,388"
+                      fill="none"
+                      stroke="#38BDF8"
+                      strokeWidth="3"
+                      opacity="0.75"
+                    />
+                    <polyline
+                      points="575,432 482,465 365,515"
+                      fill="none"
+                      stroke="#38BDF8"
+                      strokeWidth="2.8"
+                      opacity="0.75"
+                    />
+
+                    {/* 4. Kilimanjaro & Namanga Corridors: Voi -> Taveta OSBP -> Moshi -> Arusha & Nairobi -> Namanga OSBP -> Arusha */}
+                    <polyline
+                      points="605,235 556,256 525,268 478,268"
+                      fill="none"
+                      stroke="#38BDF8"
+                      strokeWidth="2.8"
+                      opacity="0.75"
+                    />
+                    <polyline
+                      points="472,162 472,222 478,268"
+                      fill="none"
+                      stroke="#38BDF8"
+                      strokeWidth="2.5"
+                      opacity="0.7"
+                    />
+
+                    {/* 5. Lake Victoria Corridor (via Isebania OSBP): Nakuru -> Isebania -> Musoma -> Mwanza */}
+                    <polyline
+                      points="400,124 318,192 302,224 278,268"
+                      fill="none"
+                      stroke="#38BDF8"
+                      strokeWidth="2.6"
+                      opacity="0.75"
+                    />
+
+                    {/* === CITY, DEPOT & GLOWING OSBP BORDER NODES === */}
+                    {Object.values(CORRIDOR_NODES).map((node) => {
+                      const isPort = node.type === 'port';
+                      const isOsbp = node.type === 'osbp';
+                      const isDepot = node.type === 'depot';
+
+                      return (
+                        <g key={node.id}>
+                          {isOsbp && (
+                            <circle cx={node.x} cy={node.y} r="11" fill="#D97706" opacity="0.35" />
+                          )}
+                          <circle
+                            cx={node.x}
+                            cy={node.y}
+                            r={isPort ? 8 : isOsbp ? 6.5 : isDepot ? 5.5 : 4}
+                            fill={
+                              isPort
+                                ? '#10B981'
+                                : isOsbp
+                                ? '#F59E0B'
+                                : node.country === 'TZ'
+                                ? '#38BDF8'
+                                : '#E2E8F0'
+                            }
+                            stroke="#0F172A"
+                            strokeWidth="1.8"
+                          />
+                          <text
+                            x={node.x}
+                            y={node.y + (node.id === 'Mombasa' ? -12 : node.id === 'Arusha' ? 16 : 14)}
+                            textAnchor="middle"
+                            fill={isOsbp ? '#FCD34D' : isPort || isDepot ? '#F8FAFC' : '#94A3B8'}
+                            fontSize={isOsbp || isPort ? '9.5' : '8.5'}
+                            fontWeight={isOsbp || isPort || isDepot ? 'bold' : 'normal'}
+                          >
+                            {node.shortName}
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {/* === LIVE MOVING TRUCK MARKERS === */}
+                    {mapVisibleOrders.map((ord) => {
+                      const drv = drivers.find((d) => d.id === ord.driverId);
+                      const coords = getTruckCorridorCoordinates(ord.destination, ord.progress);
+                      const isSelected = highlightedMapOrderId === ord.id;
+                      const isAtOsbp = drv?.status === 'At OSBP Border';
+
+                      return (
+                        <g
+                          key={ord.id}
+                          onClick={() => {
+                            setHighlightedMapOrderId(ord.id);
+                            if (drv) setSelectedDriverId(drv.id);
+                          }}
+                          className="cursor-pointer"
+                        >
+                          {isSelected && (
+                            <circle cx={coords.x} cy={coords.y} r="19" fill="#10B981" opacity="0.35" />
+                          )}
+                          <rect
+                            x={coords.x - 16}
+                            y={coords.y - 10}
+                            width="32"
+                            height="19"
+                            rx="5"
+                            fill={
+                              isSelected
+                                ? '#FACC15'
+                                : isAtOsbp
+                                ? '#D97706'
+                                : ord.country === 'Tanzania'
+                                ? '#2563EB'
+                                : '#047857'
+                            }
+                            stroke="#0F172A"
+                            strokeWidth="1.8"
+                          />
+                          <text
+                            x={coords.x}
+                            y={coords.y + 3}
+                            textAnchor="middle"
+                            fill={isSelected ? '#0F172A' : '#FFFFFF'}
+                            fontSize="8"
+                            fontWeight="900"
+                          >
+                            {drv ? drv.plate.split(' ')[0] : 'KMT'}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </div>
+
+                {/* Selected Map Truck Telemetry Footer */}
+                {(() => {
+                  const focusedOrder = orders.find((o) => o.id === highlightedMapOrderId) || orders[0];
+                  const focusedDriver = focusedOrder?.driverId
+                    ? drivers.find((d) => d.id === focusedOrder.driverId)
+                    : null;
+
+                  return (
+                    <div className="bg-slate-900 border-t border-slate-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-white">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`px-2.5 py-1.5 rounded-xl font-black text-xs ${
+                            focusedOrder?.country === 'Tanzania'
+                              ? 'bg-[#D97706] text-white'
+                              : 'bg-[#047857] text-white'
+                          }`}
+                        >
+                          {focusedOrder?.id}
+                        </div>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-extrabold text-sm">
+                              {focusedDriver
+                                ? `${focusedDriver.name} (${focusedDriver.plate} • ${focusedDriver.eacBadge})`
+                                : 'Unassigned Port Load'}
+                            </span>
+                            <span className="text-xs text-emerald-400 font-bold">
+                              • {focusedOrder?.tons}T → {focusedOrder?.destination} ({focusedOrder?.country})
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-300 mt-0.5">
+                            Position: <strong className="text-white">{focusedOrder?.currentLocation}</strong> •{' '}
+                            Border: <span className="text-amber-300">{focusedOrder?.borderPost}</span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => {
+                            setSelectedOrderId(focusedOrder.id);
+                            setActiveView('customer');
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-blue-800 text-xs font-extrabold text-white"
+                        >
+                          7-Stage Tracker
+                        </button>
+                        {focusedDriver && (
+                          <button
+                            onClick={() => {
+                              setSelectedDriverId(focusedDriver.id);
+                              setActiveView('driver');
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-emerald-700 text-xs font-extrabold text-white"
+                          >
+                            Cab Navigator
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* RIGHT PANEL: PENDING PORT DISPATCH QUEUE */}
+              <div className="xl:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col">
+                <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8FAFC] rounded-t-2xl">
+                  <div>
+                    <h3 className="font-black text-sm text-[#0F172A] flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 text-[#D97706]" />
+                      Mombasa Port Dispatch Queue
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Assign EAC-licensed Kamata drivers to cleared KE & TZ loads
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900">
+                    {kpiStats.unassignedCount} Pending
+                  </span>
+                </div>
+
+                <div className="p-4 space-y-3 flex-1 overflow-y-auto max-h-[480px]">
+                  {orders.filter((o) => !o.driverId && o.stage < 6).length === 0 ? (
+                    <div className="text-center py-10 px-4 bg-[#F8FAFC] rounded-xl border border-dashed border-slate-300">
+                      <CheckCircle2 className="w-9 h-9 text-[#047857] mx-auto mb-2" />
+                      <h4 className="font-extrabold text-sm text-[#0F172A]">
+                        All Kilindini Shipments Dispatched!
+                      </h4>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Every cleared import order for Kenya and Tanzania has an assigned truck.
+                      </p>
+                      <button
+                        onClick={() => setActiveView('customer')}
+                        className="mt-3 px-4 py-2 rounded-xl bg-[#047857] text-white text-xs font-extrabold"
+                      >
+                        + Book New KE/TZ Order
+                      </button>
+                    </div>
+                  ) : (
+                    orders
+                      .filter((o) => !o.driverId && o.stage < 6)
+                      .map((ord) => {
+                        const readyTrucks = drivers.filter((d) => d.status === 'Available at Port');
+                        return (
+                          <div
+                            key={ord.id}
+                            className="p-4 rounded-xl border border-emerald-300 bg-emerald-50/40 space-y-3"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-black text-[#0F172A]">{ord.id}</span>
+                                  <span
+                                    className={`text-[10px] font-black px-2 py-0.5 rounded ${
+                                      ord.country === 'Tanzania'
+                                        ? 'bg-[#D97706] text-white'
+                                        : 'bg-[#1E3A8A] text-white'
+                                    }`}
+                                  >
+                                    {ord.country}
+                                  </span>
+                                </div>
+                                <h4 className="text-xs font-extrabold text-slate-900 mt-1">
+                                  {ord.commodityName}
+                                </h4>
+                                <p className="text-[11px] text-slate-600 mt-0.5">
+                                  {ord.tons}T • {ord.receiverCompany}
+                                </p>
+                              </div>
+                              <span className="text-xs font-black text-[#064E3B] bg-emerald-200/80 px-2.5 py-1 rounded-lg">
+                                → {ord.destination}
+                              </span>
+                            </div>
+
+                            <div className="pt-2 border-t border-emerald-200">
+                              <label className="block text-[10px] font-black uppercase tracking-wider text-slate-600 mb-1">
+                                Assign Ready EAC Driver ({readyTrucks.length} at Mombasa):
+                              </label>
+                              <div className="flex gap-2">
+                                <select
+                                  id={`eac-dispatch-${ord.id}`}
+                                  className="flex-1 text-xs px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-bold text-[#0F172A]"
+                                  defaultValue={readyTrucks[0]?.id || ''}
+                                >
+                                  {readyTrucks.map((drv) => (
+                                    <option key={drv.id} value={drv.id}>
+                                      {drv.plate} ({drv.nationality}) — {drv.name}
+                                    </option>
+                                  ))}
+                                </select>
+                                <button
+                                  onClick={() => {
+                                    const sel = document.getElementById(`eac-dispatch-${ord.id}`);
+                                    if (sel && sel.value) {
+                                      handleAssignDriver(ord.id, sel.value);
+                                    }
+                                  }}
+                                  className="px-3.5 py-2 rounded-lg bg-[#047857] hover:bg-[#064E3B] text-white font-extrabold text-xs shrink-0"
+                                >
+                                  Assign Driver
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* BOTTOM SECTION: COMPLETE 30-DRIVER EAC FLEET DIRECTORY */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+              <div className="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-[#F8FAFC]">
+                <div>
+                  <h3 className="text-base font-black text-[#0F172A]">
+                    Kamata 30-Driver East Africa Fleet Directory (Kenya & Tanzania Operators)
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    All 30 heavy commercial operators carry EAC Cross-Border Transit Licenses & COMESA Yellow Cards
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    'All (30)',
+                    'In Transit - KE',
+                    'In Transit - TZ',
+                    'At OSBP Border',
+                    'Available at Port',
+                    'Delivered'
+                  ].map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setDriverStatusFilter(tab)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all ${
+                        driverStatusFilter === tab
+                          ? 'bg-[#064E3B] text-white shadow-xs'
+                          : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      placeholder="Search driver, KDD/T-plate, OSBP..."
+                      value={driverSearch}
+                      onChange={(e) => setDriverSearch(e.target.value)}
+                      className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#047857] w-60"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-100 border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-600">
+                      <th className="py-3 px-4">Driver ID & EAC License</th>
+                      <th className="py-3 px-4">Cross-Border Plate & Truck</th>
+                      <th className="py-3 px-4">Corridor Status</th>
+                      <th className="py-3 px-4">Assigned Shipment</th>
+                      <th className="py-3 px-4">Current Location (KE / TZ)</th>
+                      <th className="py-3 px-4">Fuel / Speed</th>
+                      <th className="py-3 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs">
+                    {filteredDrivers.map((drv) => {
+                      const assignedOrd = orders.find((o) => o.driverId === drv.id);
+                      return (
+                        <tr key={drv.id} className="hover:bg-slate-50 transition-colors">
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-2">
+                              <span className="font-extrabold text-[#0F172A]">{drv.name}</span>
+                              <span
+                                className={`text-[10px] font-black px-1.5 py-0.2 rounded ${
+                                  drv.nationality === 'TZ'
+                                    ? 'bg-sky-100 text-sky-900'
+                                    : 'bg-emerald-100 text-emerald-900'
+                                }`}
+                              >
+                                {drv.nationality}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">
+                              <span className="font-bold text-[#1E3A8A]">{drv.id}</span> •{' '}
+                              <span className="font-semibold text-amber-800">{drv.eacBadge}</span> • {drv.phone}
+                            </div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="font-black text-[#0F172A] bg-slate-100 px-2 py-0.5 rounded border border-slate-300">
+                              {drv.plate}
+                            </span>
+                            <div className="text-[11px] text-slate-500 mt-1">
+                              {drv.model} ({drv.capacity})
+                            </div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold ${
+                                drv.status === 'In Transit - TZ'
+                                  ? 'bg-blue-100 text-[#1E3A8A]'
+                                  : drv.status === 'In Transit - KE'
+                                  ? 'bg-emerald-100 text-[#064E3B]'
+                                  : drv.status === 'At OSBP Border'
+                                  ? 'bg-amber-100 text-amber-900'
+                                  : drv.status === 'Delivered'
+                                  ? 'bg-slate-200 text-slate-800'
+                                  : 'bg-teal-50 text-teal-800 border border-teal-200'
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  drv.status === 'In Transit - TZ'
+                                    ? 'bg-[#2563EB]'
+                                    : drv.status === 'In Transit - KE'
+                                    ? 'bg-[#047857]'
+                                    : drv.status === 'At OSBP Border'
+                                    ? 'bg-[#D97706]'
+                                    : 'bg-teal-600'
+                                }`}
+                              />
+                              {drv.status}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            {assignedOrd ? (
+                              <div>
+                                <button
+                                  onClick={() => {
+                                    setSelectedOrderId(assignedOrd.id);
+                                    setActiveView('customer');
+                                  }}
+                                  className="font-black text-[#1E3A8A] hover:underline"
+                                >
+                                  {assignedOrd.id}
+                                </button>
+                                <span className="text-slate-600 font-semibold">
+                                  {' '}
+                                  → {assignedOrd.destination} ({assignedOrd.country})
+                                </span>
+                                <div className="text-[11px] text-slate-500 truncate max-w-[200px]">
+                                  {assignedOrd.tons}T {assignedOrd.commodityName}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="text-slate-400 italic">Standby at Mombasa Port</span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 font-bold text-slate-700">
+                            <div className="flex items-center gap-1.5">
+                              <MapPin className="w-3.5 h-3.5 text-[#047857] shrink-0" />
+                              <span>{drv.location}</span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-3 text-[11px] font-bold text-slate-700">
+                              <span>{drv.fuel}% Fuel</span>
+                              <span>{drv.speed} km/h</span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              onClick={() => {
+                                setSelectedDriverId(drv.id);
+                                setActiveView('driver');
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#1E3A8A] text-white font-extrabold text-[11px] inline-flex items-center gap-1 transition-colors"
+                            >
+                              <span>Cab App</span>
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================================================================
+            VIEW 3: DRIVER COMPANION APP (TURN-BY-TURN & BORDER MANIFEST)
+        ================================================================== */}
+        {activeView === 'driver' && (
+          <div className="max-w-5xl mx-auto space-y-6">
+            {/* Driver Switcher Header */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-[#064E3B] text-white">
+                  <Smartphone className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-[11px] font-black uppercase tracking-wider text-[#047857]">
+                    Kamata EAC Mobile Driver Cab Terminal
+                  </span>
+                  <h2 className="text-sm font-black text-[#0F172A]">
+                    Select Active Operator (KMT-DRV-01 through KMT-DRV-30)
+                  </h2>
+                </div>
+              </div>
+
+              <select
+                value={selectedDriverId}
+                onChange={(e) => setSelectedDriverId(e.target.value)}
+                className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] text-sm font-extrabold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#047857]"
+              >
+                {drivers.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.id} ({d.nationality}) — {d.name} ({d.plate}) [{d.status}]
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+              {/* Left 5 Cols: Driver Cab Telemetry & EAC Customs Checklist */}
+              <div className="md:col-span-5 space-y-6">
+                <div className="bg-[#0F172A] text-white rounded-2xl p-6 shadow-md space-y-5">
+                  <div className="flex items-center justify-between">
+                    <span className="px-2.5 py-1 rounded-md bg-[#047857] text-white font-black text-xs">
+                      {activeCabDriver.id} • {activeCabDriver.eacBadge}
+                    </span>
+                    <span className="text-xs font-extrabold text-emerald-400">
+                      ● {activeCabDriver.status}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-xl font-black">{activeCabDriver.name}</h3>
+                    <p className="text-sm text-emerald-400 font-extrabold mt-0.5">
+                      {activeCabDriver.plate} • {activeCabDriver.model}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">{activeCabDriver.phone}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-slate-800/90 p-3 rounded-xl border border-slate-700">
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                        Diesel Tank
+                      </span>
+                      <span className="text-base font-black text-white">{activeCabDriver.fuel}%</span>
+                    </div>
+                    <div className="bg-slate-800/90 p-3 rounded-xl border border-slate-700">
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                        Payload Cap
+                      </span>
+                      <span className="text-base font-black text-white">{activeCabDriver.capacity}</span>
+                    </div>
+                    <div className="bg-slate-800/90 p-3 rounded-xl border border-slate-700">
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                        Telemetry Speed
+                      </span>
+                      <span className="text-base font-black text-emerald-400">
+                        {activeCabDriver.speed} km/h
+                      </span>
+                    </div>
+                    <div className="bg-slate-800/90 p-3 rounded-xl border border-slate-700">
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                        EAC Transit Bond
+                      </span>
+                      <span className="text-sm font-black text-amber-400">Active / Valid</span>
+                    </div>
+                  </div>
+
+                  {/* EAC Customs & Weighbridge Checklist */}
+                  <div className="p-3.5 rounded-xl bg-[#1E3A8A]/45 border border-blue-500/30 space-y-1.5">
+                    <span className="text-[10px] uppercase font-black text-amber-300 block">
+                      KeNHA & TANROADS Axle-Load & OSBP Checklist
+                    </span>
+                    <ul className="text-xs text-slate-200 space-y-1">
+                      <li>✓ KRA / TRA Single Customs Territory C17B Manifest</li>
+                      <li>✓ COMESA Yellow Card Cross-Border Insurance</li>
+                      <li>✓ KeNHA (Mariakani/Gilgil) & TANROADS Scale Tickets</li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Control Tower Direct Message Box */}
+                <form
+                  onSubmit={handleSendCabMessage}
+                  className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3"
+                >
+                  <label className="block text-xs font-black uppercase tracking-wider text-[#1E3A8A]">
+                    Transmit Dispatch Note to Cab
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={cabMessageDraft}
+                      onChange={(e) => setCabMessageDraft(e.target.value)}
+                      placeholder="e.g., Proceed to TRA Bay 4 at Namanga OSBP..."
+                      className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-[#047857]"
+                    />
+                    <button
+                      type="submit"
+                      className="px-3.5 py-2 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 text-white text-xs font-extrabold flex items-center gap-1"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>Send</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              {/* Right 7 Cols: Active Cross-Border / Domestic Route Manifest */}
+              <div className="md:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+                {activeCabOrder ? (
+                  <div className="space-y-5">
+                    <div className="flex items-start justify-between border-b border-slate-200 pb-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-black uppercase tracking-wider text-[#047857]">
+                            Active Corridor Manifest
+                          </span>
+                          <span
+                            className={`text-[10px] font-black px-2 py-0.5 rounded uppercase ${
+                              activeCabOrder.country === 'Tanzania'
+                                ? 'bg-[#D97706] text-white'
+                                : 'bg-[#1E3A8A] text-white'
+                            }`}
+                          >
+                            {activeCabOrder.country}
+                          </span>
+                        </div>
+                        <h3 className="text-lg font-black text-[#0F172A] mt-1">
+                          {activeCabOrder.id} → {activeCabOrder.destination}
+                        </h3>
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          Consignee: <strong>{activeCabOrder.receiverCompany}</strong>
+                        </p>
+                      </div>
+                      <span className="px-3 py-1 rounded-full text-xs font-black bg-[#064E3B] text-white">
+                        {activeCabOrder.tons} Tons
+                      </span>
+                    </div>
+
+                    {/* Cargo & Border Details */}
+                    <div className="bg-[#F8FAFC] p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-500 font-semibold">Commodity:</span>
+                        <span className="font-extrabold text-[#0F172A] text-right">
+                          {activeCabOrder.commodityName}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-500 font-semibold">Container / e-Seal:</span>
+                        <span className="font-bold text-slate-800 text-right">
+                          {activeCabOrder.containerNo}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-500 font-semibold">Border Crossing:</span>
+                        <span className="font-extrabold text-[#D97706] text-right">
+                          {activeCabOrder.borderPost}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-500 font-semibold">Destination Depot:</span>
+                        <span className="font-extrabold text-[#047857] text-right">
+                          {activeCabOrder.destinationLabel}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Turn-by-Turn Waypoint Navigator */}
+                    <div>
+                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+                        <Compass className="w-4 h-4 text-[#047857]" />
+                        Turn-by-Turn Kenya & Tanzania Route Guidance
+                      </h4>
+                      <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
+                        {buildDriverTurnByTurn(activeCabOrder).map((wp) => (
+                          <div
+                            key={wp.node.id}
+                            className={`p-3 rounded-xl border text-xs flex items-start gap-3 ${
+                              wp.node.type === 'osbp'
+                                ? 'bg-amber-50 border-amber-300'
+                                : wp.node.type === 'weighbridge'
+                                ? 'bg-blue-50/70 border-blue-200'
+                                : 'bg-slate-50 border-slate-200'
+                            }`}
+                          >
+                            <span
+                              className={`w-6 h-6 rounded-lg font-black text-[11px] flex items-center justify-center shrink-0 ${
+                                wp.node.type === 'osbp'
+                                  ? 'bg-[#D97706] text-white'
+                                  : 'bg-[#0F172A] text-white'
+                              }`}
+                            >
+                              {wp.step}
+                            </span>
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-extrabold text-[#0F172A]">{wp.node.name}</span>
+                                <span className="text-[10px] font-black text-[#1E3A8A] bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
+                                  {wp.node.km} km
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                                {wp.guidance}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* One-Tap Milestone & e-POD Trigger */}
+                    <div className="pt-3 border-t border-slate-200">
+                      {activeCabOrder.stage < 6 ? (
+                        <button
+                          onClick={() => handleDriverAdvanceStage(activeCabDriver.id, activeCabOrder.id)}
+                          className="w-full py-3.5 px-4 rounded-xl bg-[#047857] hover:bg-[#064E3B] text-white font-black text-sm shadow-sm transition-all flex items-center justify-center gap-2"
+                        >
+                          <CheckCircle2 className="w-5 h-5" />
+                          <span>
+                            {activeCabOrder.stage === 5
+                              ? 'Complete Delivery & Capture Digital e-POD'
+                              : `Confirm Checkpoint: ${AMAZON_7_STAGES[activeCabOrder.stage + 1]?.title}`}
+                          </span>
+                        </button>
+                      ) : (
+                        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-center">
+                          <p className="text-sm font-black text-[#064E3B]">
+                            ✓ Delivery Completed & Electronic e-POD Signed
+                          </p>
+                          <p className="text-xs text-[#047857] mt-1">
+                            Customer 7-Stage Tracker and Control Tower map have been updated.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="my-auto text-center py-12 space-y-3">
+                    <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-[#064E3B] flex items-center justify-center mx-auto">
+                      <CheckCircle2 className="w-8 h-8" />
+                    </div>
+                    <h3 className="text-base font-black text-[#0F172A]">
+                      EAC Driver Standby at Port of Mombasa
+                    </h3>
+                    <p className="text-xs text-slate-600 max-w-sm mx-auto">
+                      {activeCabDriver.name} ({activeCabDriver.plate}) is currently staged at{' '}
+                      <strong>{activeCabDriver.location}</strong> awaiting Kenya or Tanzania dispatch.
+                    </p>
+                    <button
+                      onClick={() => setActiveView('dispatch')}
+                      className="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-extrabold"
+                    >
+                      Open Control Tower to Assign Load
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
