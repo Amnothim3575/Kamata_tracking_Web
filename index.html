@@ -1,3 +1,1590 @@
+
+Gemini
+New chat
+Library
+Images
+Scheduled
+Students
+
+More
+New notebook
+Leaflet Terrain Map Update
+Rearranging Math Formulas
+Mathematics Reflection
+Enzyme Applications and Impacts
+Mazoezi ya Kiswahili
+Podcast Evaluation Help
+Mombasa Port Tracking
+Simple AI Chatbot Development
+Out of My Mind Exam Prep
+I&S Culture Exam Revision
+Script Outro Extension
+Mr. Air Nomads140: Episode 1
+Spanish Reading Prep
+Video Creation Inquiry
+Práctica de Español
+I&S Revision Guide
+Affordable Weekend Activities List
+Spanish Restaurant App Critique
+Understanding Simultaneous Equations Step-by-Step
+Swahili Exam Revision Guide
+Digital Well-being Website Creation
+Out of My Mind Homework Help
+PE Criterion D Reflection Draft
+Fixing Canon EOS R100 SD Card Error
+Multiculturalism Essay Writing Assistance
+Spanish Homework Assistance
+USD to KES Currency Conversion
+
+Activity
+Nairobi, Kenya
+From your IP address
+Conversation with Gemini
+hello you remeber this?
+
+
+
+https://amnothim3575.github.io/Kamata_tracking_Web/
+
+
+
+can we add a tarain map in stead of this so ya lets work on it
+
+Looking at the screenshot of Kamata Tracking Web, CARTO recently started enforcing an API KEY REQUIRED watermark on the tile layer you were using. Switching to a free, no-API-key-required terrain / topographic tile layer in Leaflet will get rid of those watermarks and give your East Africa cargo corridors (like Mombasa to Arusha, Namanga, Isebania, and Dar es Salaam) actual elevation contours, mountains (like Kilimanjaro and Mt. Kenya), and Rift Valley terrain.   
+image_be2b8b.png
+
+Since I can't fetch live URLs directly, paste your current HTML/JS code here (specifically the part where you initialize L.map and L.tileLayer), and I'll swap in the exact terrain layer and update any styling that needs adjusting.
+
+Best Free Terrain Tile Options for Leaflet (No API Key Needed)
+While you grab your code, here are the two best drop-in replacements you can use:
+
+Esri World Topo Map (Best all-around terrain + roads + borders):
+Gives you shaded relief, elevation details, major highways, and clean country borders—ideal for tracking cross-border trucks without cluttering your route lines.
+
+JavaScript
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), and the GIS User Community | Kamata East Africa GIS',
+  maxZoom: 18
+}).addTo(map);
+OpenTopoMap (Pure topographic contour lines & elevation shading):
+Shows detailed elevation contour lines and green/brown terrain coloring, which looks great for logistics geography, though it has slightly busier labels when zoomed out.
+
+JavaScript
+L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+  attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM | Map style: &copy; OpenTopoMap (CC-BY-SA) | Kamata East Africa GIS',
+  maxZoom: 17
+}).addTo(map);
+Esri World Shaded Relief (Clean terrain without text labels):
+If you want your custom hub badges (Eldoret Depot, Mombasa Port, Namanga OSBP, etc.) to stand out with zero background text clashing with them, you can use Esri's pure shaded terrain layer:   
+image_be2b8b.png
+
+JavaScript
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Tiles &copy; Esri &mdash; Source: Esri | Kamata East Africa GIS',
+  maxZoom: 13
+}).addTo(map);
+Drop your code in whenever you're ready, and we can also clean up the overlapping hub labels around Nairobi/Arusha while we're in there!   
+image_be2b8b.png
+
+cna you add this to the code?
+
+
+
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+
+attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), and the GIS User Community | Kamata East Africa GIS',
+
+maxZoom: 18
+
+}).addTo(map);
+
+
+
+code below👇🏽
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Kamata — Kenya & East Africa Hybrid Cargo Transport Marketplace</title>
+
+<!-- Google Fonts: Inter -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+<!-- Tailwind CSS CDN -->
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+
+tailwind.config = {
+
+theme: {
+
+extend: {
+
+fontFamily: {
+
+sans: ['Inter', 'system-ui', 'sans-serif'],
+
+},
+
+},
+
+},
+
+};
+
+</script>
+
+<!-- Leaflet.js Real Interactive Map CDN -->
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+<!-- React 18 & ReactDOM 18 UMD -->
+
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+
+<!-- Babel Standalone for in-browser JSX -->
+
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+
+body {
+
+font-family: 'Inter', system-ui, -apple-system, sans-serif;
+
+background-color: #F8FAFC;
+
+color: #0F172A;
+
+}
+
+::-webkit-scrollbar {
+
+width: 6px;
+
+height: 6px;
+
+}
+
+::-webkit-scrollbar-track {
+
+background: #F1F5F9;
+
+}
+
+::-webkit-scrollbar-thumb {
+
+background: #CBD5E1;
+
+border-radius: 9999px;
+
+}
+
+::-webkit-scrollbar-thumb:hover {
+
+background: #94A3B8;
+
+}
+
+.leaflet-container {
+
+font-family: 'Inter', system-ui, sans-serif !important;
+
+z-index: 10;
+
+}
+
+.kamata-truck-marker {
+
+background: transparent !important;
+
+border: none !important;
+
+}
+
+.kamata-node-marker {
+
+background: transparent !important;
+
+border: none !important;
+
+}
+
+@keyframes truckPulse {
+
+0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+
+70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+
+100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+
+}
+
+.truck-selected-ring {
+
+animation: truckPulse 1.8s infinite;
+
+}
+
+</style>
+
+</head>
+
+<body class="antialiased selection:bg-emerald-700 selection:text-white">
+
+<div id="root"></div>
+
+
+
+<script type="text/babel">
+
+const { useState, useEffect, useMemo, useRef } = React;
+
+
+
+// =========================================================================
+
+// 1. INLINE SVG ICON SYSTEM (ZERO EXTERNAL BUILD DEPENDENCIES)
+
+// =========================================================================
+
+const Icon = ({ name, className = "w-4 h-4" }) => {
+
+const icons = {
+
+KamataEmblem: (
+
+<svg viewBox="0 0 40 40" fill="none" className={className}>
+
+<rect width="40" height="40" rx="10" fill="url(#kamataGrad)" />
+
+<path d="M20 6L32 12V21C32 28.5 26.8 34.4 20 36C13.2 34.4 8 28.5 8 21V12L20 6Z" fill="#064E3B" stroke="#34D399" strokeWidth="1.5" />
+
+<path d="M14 14V26M14 20L22 14M17 18L24 26" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+
+<circle cx="27" cy="24" r="2.5" fill="#38BDF8" />
+
+<defs>
+
+<linearGradient id="kamataGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+
+<stop stopColor="#064E3B" />
+
+<stop offset="1" stopColor="#1E3A8A" />
+
+</linearGradient>
+
+</defs>
+
+</svg>
+
+),
+
+Truck: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+
+<path d="M15 18H9" />
+
+<path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+
+<circle cx="17" cy="18" r="2" />
+
+<circle cx="7" cy="18" r="2" />
+
+</svg>
+
+),
+
+Package: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<path d="m7.5 4.27 9 5.15" />
+
+<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+
+<path d="m3.3 7 8.7 5 8.7-5" />
+
+<path d="M12 22V12" />
+
+</svg>
+
+),
+
+MapPin: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+
+<circle cx="12" cy="10" r="3" />
+
+</svg>
+
+),
+
+Navigation: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<polygon points="3 11 22 2 13 21 11 13 3 11" />
+
+</svg>
+
+),
+
+CheckCircle2: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<circle cx="12" cy="12" r="10" />
+
+<path d="m9 12 2 2 4-4" />
+
+</svg>
+
+),
+
+Clock: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<circle cx="12" cy="12" r="10" />
+
+<polyline points="12 6 12 12 16 14" />
+
+</svg>
+
+),
+
+AlertTriangle: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+
+<path d="M12 9v4" />
+
+<path d="M12 17h.01" />
+
+</svg>
+
+),
+
+Search: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<circle cx="11" cy="11" r="8" />
+
+<path d="m21 21-4.3-4.3" />
+
+</svg>
+
+),
+
+Plus: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<path d="M5 12h14" />
+
+<path d="M12 5v14" />
+
+</svg>
+
+),
+
+ShieldCheck: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+
+<path d="m9 12 2 2 4-4" />
+
+</svg>
+
+),
+
+Play: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<polygon points="6 3 20 12 6 21 6 3" />
+
+</svg>
+
+),
+
+Pause: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<rect x="14" y="4" width="4" height="16" rx="1" />
+
+<rect x="6" y="4" width="4" height="16" rx="1" />
+
+</svg>
+
+),
+
+Repeat: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<path d="m17 2 4 4-4 4" />
+
+<path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+
+<path d="m7 22-4-4 4-4" />
+
+<path d="M21 13v1a4 4 0 0 1-4 4H3" />
+
+</svg>
+
+),
+
+Scale: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+
+<path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+
+<path d="M7 21h10" />
+
+<path d="M12 3v18" />
+
+<path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+
+</svg>
+
+),
+
+Smartphone: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+
+<path d="M12 18h.01" />
+
+</svg>
+
+),
+
+LayoutDashboard: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<rect width="7" height="9" x="3" y="3" rx="1" />
+
+<rect width="7" height="5" x="14" y="3" rx="1" />
+
+<rect width="7" height="9" x="14" y="12" rx="1" />
+
+<rect width="7" height="5" x="3" y="16" rx="1" />
+
+</svg>
+
+),
+
+ShoppingCart: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<circle cx="8" cy="21" r="1" />
+
+<circle cx="19" cy="21" r="1" />
+
+<path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+
+</svg>
+
+),
+
+Send: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<path d="m22 2-7 20-4-9-9-4Z" />
+
+<path d="M22 2 11 13" />
+
+</svg>
+
+),
+
+Globe: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<circle cx="12" cy="12" r="10" />
+
+<path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+
+<path d="M2 12h20" />
+
+</svg>
+
+),
+
+FileCheck2: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4" />
+
+<path d="M14 2v4a2 2 0 0 0 2 2h4" />
+
+<path d="m3 15 2 2 4-4" />
+
+</svg>
+
+),
+
+Layers: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<polygon points="12 2 2 7 12 12 22 7 12 2" />
+
+<polyline points="2 17 12 22 22 17" />
+
+<polyline points="2 12 12 17 22 12" />
+
+</svg>
+
+),
+
+Star: (
+
+<svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+
+<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+
+</svg>
+
+),
+
+Banknote: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<rect width="20" height="12" x="2" y="6" rx="2" />
+
+<circle cx="12" cy="12" r="2" />
+
+<path d="M6 12h.01M18 12h.01" />
+
+</svg>
+
+),
+
+Camera: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+
+<circle cx="12" cy="13" r="3" />
+
+</svg>
+
+),
+
+TrendingUp: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+
+<polyline points="16 7 22 7 22 13" />
+
+</svg>
+
+),
+
+Award: (
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+
+<circle cx="12" cy="8" r="6" />
+
+<path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+
+</svg>
+
+)
+
+};
+
+return icons[name] || null;
+
+};
+
+
+
+// =========================================================================
+
+// 2. REAL GPS COORDINATES (LAT / LNG) FOR KENYA & TANZANIA CORRIDOR HUBS
+
+// =========================================================================
+
+const CORRIDOR_NODES = {
+
+Mombasa: {
+
+id: 'Mombasa',
+
+name: 'Port of Mombasa (Kilindini Berths 11–18)',
+
+shortName: 'Mombasa Port',
+
+country: 'KE',
+
+km: 0,
+
+lat: -4.0435,
+
+lng: 39.6682,
+
+type: 'port',
+
+highway: 'KPA Gate 18 / A109 Origin'
+
+},
+
+Mariakani: {
+
+id: 'Mariakani',
+
+name: 'Mariakani KeNHA Weighbridge',
+
+shortName: 'Mariakani WB',
+
+country: 'KE',
+
+km: 36,
+
+lat: -3.8626,
+
+lng: 39.4746,
+
+type: 'weighbridge',
+
+highway: 'A109 Km 36'
+
+},
+
+Voi: {
+
+id: 'Voi',
+
+name: 'Voi Junction & Taveta Turnoff Hub',
+
+shortName: 'Voi Hub',
+
+country: 'KE',
+
+km: 155,
+
+lat: -3.3961,
+
+lng: 38.5561,
+
+type: 'hub',
+
+highway: 'A109 / A23 Km 155'
+
+},
+
+MtitoAndei: {
+
+id: 'MtitoAndei',
+
+name: 'Mtito Andei Transit Checkpoint',
+
+shortName: 'Mtito Andei',
+
+country: 'KE',
+
+km: 245,
+
+lat: -2.6897,
+
+lng: 38.1668,
+
+type: 'hub',
+
+highway: 'A109 Km 245'
+
+},
+
+Machakos: {
+
+id: 'Machakos',
+
+name: 'Machakos / Konza Junction',
+
+shortName: 'Machakos Jct',
+
+country: 'KE',
+
+km: 420,
+
+lat: -1.5177,
+
+lng: 37.2634,
+
+type: 'hub',
+
+highway: 'A109 Km 420'
+
+},
+
+Nairobi: {
+
+id: 'Nairobi',
+
+name: 'Nairobi ICD (Embakasi) & Industrial Area Hub',
+
+shortName: 'Nairobi Hub',
+
+country: 'KE',
+
+km: 485,
+
+lat: -1.2921,
+
+lng: 36.8219,
+
+type: 'depot',
+
+highway: 'A109 / A104 / A2 Central'
+
+},
+
+Naivasha: {
+
+id: 'Naivasha',
+
+name: 'Naivasha Inland Dry Port & Agro-Park',
+
+shortName: 'Naivasha ICD',
+
+country: 'KE',
+
+km: 575,
+
+lat: -0.7172,
+
+lng: 36.4310,
+
+type: 'depot',
+
+highway: 'A104 Km 575'
+
+},
+
+Nakuru: {
+
+id: 'Nakuru',
+
+name: 'Nakuru NCPB Grain Silos & Central Rift Hub',
+
+shortName: 'Nakuru Hub',
+
+country: 'KE',
+
+km: 645,
+
+lat: -0.3031,
+
+lng: 36.0800,
+
+type: 'depot',
+
+highway: 'A104 Km 645'
+
+},
+
+Eldoret: {
+
+id: 'Eldoret',
+
+name: 'Eldoret North Rift Grain & Wholesale Terminal',
+
+shortName: 'Eldoret Depot',
+
+country: 'KE',
+
+km: 795,
+
+lat: 0.5143,
+
+lng: 35.2698,
+
+type: 'depot',
+
+highway: 'A104 Km 795'
+
+},
+
+Kitale: {
+
+id: 'Kitale',
+
+name: 'Kitale Trans-Nzoia Seed & Maize Depot',
+
+shortName: 'Kitale Hub',
+
+country: 'KE',
+
+km: 865,
+
+lat: 1.0157,
+
+lng: 35.0062,
+
+type: 'depot',
+
+highway: 'B2 Highway Km 865'
+
+},
+
+Kisumu: {
+
+id: 'Kisumu',
+
+name: 'Kisumu Lakefront Western Agri-Terminal',
+
+shortName: 'Kisumu Hub',
+
+country: 'KE',
+
+km: 830,
+
+lat: -0.0917,
+
+lng: 34.7680,
+
+type: 'depot',
+
+highway: 'B1 Highway Km 830'
+
+},
+
+BusiaMalaba: {
+
+id: 'BusiaMalaba',
+
+name: 'Busia / Malaba Western Frontier Depot',
+
+shortName: 'Busia / Malaba',
+
+country: 'KE',
+
+km: 925,
+
+lat: 0.4608,
+
+lng: 34.1115,
+
+type: 'depot',
+
+highway: 'A104 / B1 Frontier'
+
+},
+
+ThikaNyeri: {
+
+id: 'ThikaNyeri',
+
+name: 'Thika & Nyeri Central Highlands Agro-Hub',
+
+shortName: 'Thika / Nyeri',
+
+country: 'KE',
+
+km: 530,
+
+lat: -1.0333,
+
+lng: 37.0693,
+
+type: 'depot',
+
+highway: 'A2 Thika-Nyeri Corridor'
+
+},
+
+NanyukiIsiolo: {
+
+id: 'NanyukiIsiolo',
+
+name: 'Nanyuki & Isiolo Northern Corridor Hub',
+
+shortName: 'Isiolo / Nanyuki',
+
+country: 'KE',
+
+km: 755,
+
+lat: 0.3546,
+
+lng: 37.5822,
+
+type: 'depot',
+
+highway: 'A2 Highway Km 755'
+
+},
+
+Meru: {
+
+id: 'Meru',
+
+name: 'Meru Eastern Highlands Agricultural Silos',
+
+shortName: 'Meru Depot',
+
+country: 'KE',
+
+km: 710,
+
+lat: 0.0463,
+
+lng: 37.6559,
+
+type: 'depot',
+
+highway: 'B6 Embu-Meru Hwy'
+
+},
+
+Garissa: {
+
+id: 'Garissa',
+
+name: 'Garissa Tana River & North-Eastern Depot',
+
+shortName: 'Garissa Hub',
+
+country: 'KE',
+
+km: 845,
+
+lat: -0.4532,
+
+lng: 39.6461,
+
+type: 'depot',
+
+highway: 'A3 Highway Km 845'
+
+},
+
+// --- EAC ONE-STOP BORDER POSTS (OSBPs) ---
+
+LungaLungaOSBP: {
+
+id: 'LungaLungaOSBP',
+
+name: 'Lunga Lunga / Horohoro OSBP (Coastal Border)',
+
+shortName: 'Lunga Lunga OSBP',
+
+country: 'OSBP',
+
+km: 108,
+
+lat: -4.5546,
+
+lng: 39.1231,
+
+type: 'osbp',
+
+highway: 'A14 / T13 Border'
+
+},
+
+TavetaOSBP: {
+
+id: 'TavetaOSBP',
+
+name: 'Taveta / Holili OSBP (Kilimanjaro Border)',
+
+shortName: 'Taveta / Holili OSBP',
+
+country: 'OSBP',
+
+km: 268,
+
+lat: -3.3986,
+
+lng: 37.6764,
+
+type: 'osbp',
+
+highway: 'A23 / T21 Border'
+
+},
+
+NamangaOSBP: {
+
+id: 'NamangaOSBP',
+
+name: 'Namanga OSBP (Nairobi–Arusha Border)',
+
+shortName: 'Namanga OSBP',
+
+country: 'OSBP',
+
+km: 650,
+
+lat: -2.5433,
+
+lng: 36.7905,
+
+type: 'osbp',
+
+highway: 'A104 / T2 Border'
+
+},
+
+IsebaniaOSBP: {
+
+id: 'IsebaniaOSBP',
+
+name: 'Isebania / Sirari OSBP (Lake Victoria Border)',
+
+shortName: 'Isebania / Sirari OSBP',
+
+country: 'OSBP',
+
+km: 895,
+
+lat: -1.2422,
+
+lng: 34.4764,
+
+type: 'osbp',
+
+highway: 'B1 / T4 Border'
+
+},
+
+// --- TANZANIA NATIONWIDE CORRIDOR HUBS ---
+
+Tanga: {
+
+id: 'Tanga',
+
+name: 'Tanga Coastal Agro-Depot & Sisal/Grain Silos',
+
+shortName: 'Tanga Depot',
+
+country: 'TZ',
+
+km: 185,
+
+lat: -5.0689,
+
+lng: 39.0988,
+
+type: 'depot',
+
+highway: 'T13 Coastal Hwy'
+
+},
+
+Moshi: {
+
+id: 'Moshi',
+
+name: 'Moshi Kilimanjaro Coffee & Grain Silos',
+
+shortName: 'Moshi Silos',
+
+country: 'TZ',
+
+km: 312,
+
+lat: -3.3349,
+
+lng: 37.3404,
+
+type: 'depot',
+
+highway: 'T2 Kilimanjaro Hwy'
+
+},
+
+Arusha: {
+
+id: 'Arusha',
+
+name: 'Arusha Northern Highlands Agro-Hub',
+
+shortName: 'Arusha Hub',
+
+country: 'TZ',
+
+km: 392,
+
+lat: -3.3869,
+
+lng: 36.6830,
+
+type: 'depot',
+
+highway: 'T2 / T5 Junction'
+
+},
+
+DarEsSalaam: {
+
+id: 'DarEsSalaam',
+
+name: 'Dar es Salaam Central Agro-Hub (Kurasini / Kwala ICD)',
+
+shortName: 'Dar es Salaam ICD',
+
+country: 'TZ',
+
+km: 520,
+
+lat: -6.7924,
+
+lng: 39.2083,
+
+type: 'depot',
+
+highway: 'T1 / T2 Terminal'
+
+},
+
+Morogoro: {
+
+id: 'Morogoro',
+
+name: 'Morogoro Kilombero Sugar & Grain Depot',
+
+shortName: 'Morogoro Depot',
+
+country: 'TZ',
+
+km: 710,
+
+lat: -6.8278,
+
+lng: 37.6591,
+
+type: 'depot',
+
+highway: 'T1 TANZAM Hwy'
+
+},
+
+Dodoma: {
+
+id: 'Dodoma',
+
+name: 'Dodoma Nala SEZ National Agri-Zone',
+
+shortName: 'Dodoma Nala SEZ',
+
+country: 'TZ',
+
+km: 845,
+
+lat: -6.1630,
+
+lng: 35.7516,
+
+type: 'depot',
+
+highway: 'T3 / T5 Capital Hub'
+
+},
+
+Musoma: {
+
+id: 'Musoma',
+
+name: 'Musoma Mara Lakefront Transit Hub',
+
+shortName: 'Musoma Hub',
+
+country: 'TZ',
+
+km: 960,
+
+lat: -1.5000,
+
+lng: 33.8000,
+
+type: 'hub',
+
+highway: 'T4 Lake Corridor'
+
+},
+
+Mwanza: {
+
+id: 'Mwanza',
+
+name: 'Mwanza Lake Victoria Agricultural Hub',
+
+shortName: 'Mwanza Hub',
+
+country: 'TZ',
+
+km: 1125,
+
+lat: -2.5164,
+
+lng: 32.9175,
+
+type: 'depot',
+
+highway: 'T4 Lake Victoria'
+
+},
+
+Iringa: {
+
+id: 'Iringa',
+
+name: 'Iringa Southern Highlands Transit Hub',
+
+shortName: 'Iringa Hub',
+
+country: 'TZ',
+
+km: 1015,
+
+lat: -7.7700,
+
+lng: 35.6900,
+
+type: 'hub',
+
+highway: 'T1 TANZAM Hwy'
+
+},
+
+Mbeya: {
+
+id: 'Mbeya',
+
+name: 'Mbeya Southern Highlands Breadbasket Silos',
+
+shortName: 'Mbeya Silos',
+
+country: 'TZ',
+
+km: 1345,
+
+lat: -8.9094,
+
+lng: 33.4608,
+
+type: 'depot',
+
+highway: 'T1 Southern Highlands'
+
+}
+
+};
+
+
+
+// =========================================================================
+
+// 3. 4 MARKETPLACE VEHICLE CATEGORIES (SECTION 3 OF BUSINESS PLAN)
+
+// =========================================================================
+
+const VEHICLE_CATEGORIES = [
+
+{
+
+id: 'pickup',
+
+name: 'Pickups (1 – 1.5 Tons)',
+
+shortName: 'Pickup (1.5T)',
+
+capacityRange: '1.0 – 1.5 Tons',
+
+dimensions: '2.4m × 1.6m × 1.4m',
+
+useCase: 'Small cargo, household goods, furniture, farm produce & local/inter-town deliveries',
+
+baseKes: 6500,
+
+ratePerKmKes: 55,
+
+badgeColor: 'bg-teal-100 text-teal-900 border-teal-300'
+
+},
+
+{
+
+id: 'canter',
+
+name: 'Canters & Light Trucks (3 – 5 Tons)',
+
+shortName: 'Canter / Light Truck (4T)',
+
+capacityRange: '3.0 – 5.0 Tons',
+
+dimensions: '4.5m × 2.1m × 2.1m',
+
+useCase: 'Shop supplies, construction materials, wholesale goods & medium consignments',
+
+baseKes: 12000,
+
+ratePerKmKes: 85,
+
+badgeColor: 'bg-sky-100 text-sky-900 border-sky-300'
+
+},
+
+{
+
+id: 'medium_heavy',
+
+name: 'Medium & Heavy Trucks (10 – 18 Tons)',
+
+shortName: 'Heavy Rigid Truck (14T)',
+
+capacityRange: '10.0 – 18.0 Tons',
+
+dimensions: '7.5m × 2.45m × 2.5m',
+
+useCase: 'Bulk cargo, agricultural produce, industrial goods & commercial distribution',
+
+baseKes: 24000,
+
+ratePerKmKes: 145,
+
+badgeColor: 'bg-emerald-100 text-emerald-900 border-emerald-300'
+
+},
+
+{
+
+id: 'prime_mover',
+
+name: 'Prime Movers & Trailers (28 – 40 Tons)',
+
+shortName: 'Prime Mover Trailer (34T)',
+
+capacityRange: '28.0 – 40.0 Tons',
+
+dimensions: '12.2m (40ft Container / Flatbed)',
+
+useCase: 'Container transport, port-to-depot, long-distance & cross-border freight',
+
+baseKes: 45000,
+
+ratePerKmKes: 235,
+
+badgeColor: 'bg-indigo-100 text-indigo-900 border-indigo-300'
+
+}
+
+];
+
+
+
+// =========================================================================
+
+// 4. CORRIDOR ROUTES & KENYA PILOT CORRIDORS + CROSS-BORDER DESTINATIONS
+
+// =========================================================================
+
+const CORRIDOR_ROUTES = {
+
+'Mombasa->Nairobi': ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi'],
+
+'Nairobi->Mombasa': ['Nairobi', 'Machakos', 'MtitoAndei', 'Voi', 'Mariakani', 'Mombasa'],
+
+'Nairobi->Nakuru': ['Nairobi', 'Naivasha', 'Nakuru'],
+
+'Nairobi->Eldoret': ['Nairobi', 'Naivasha', 'Nakuru', 'Eldoret'],
+
+'Eldoret->Nairobi': ['Eldoret', 'Nakuru', 'Naivasha', 'Nairobi'],
+
+'Nairobi->Kisumu': ['Nairobi', 'Naivasha', 'Nakuru', 'Kisumu'],
+
+'Kisumu->Nairobi': ['Kisumu', 'Nakuru', 'Naivasha', 'Nairobi'],
+
+'Nairobi->Meru': ['Nairobi', 'ThikaNyeri', 'Meru'],
+
+'Meru->Nairobi': ['Meru', 'ThikaNyeri', 'Nairobi'],
+
+'Nairobi->ThikaNyeri': ['Nairobi', 'ThikaNyeri'],
+
+'Mombasa->Eldoret': ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru', 'Eldoret'],
+
+'Mombasa->Kitale': ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru', 'Eldoret', 'Kitale'],
+
+'Mombasa->Kisumu': ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru', 'Kisumu'],
+
+'Mombasa->NanyukiIsiolo': ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'ThikaNyeri', 'NanyukiIsiolo'],
+
+'Mombasa->Garissa': ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'ThikaNyeri', 'Garissa'],
+
+'Mombasa->Tanga': ['Mombasa', 'LungaLungaOSBP', 'Tanga'],
+
+'Mombasa->DarEsSalaam': ['Mombasa', 'LungaLungaOSBP', 'Tanga', 'DarEsSalaam'],
+
+'Mombasa->Dodoma': ['Mombasa', 'LungaLungaOSBP', 'Tanga', 'DarEsSalaam', 'Morogoro', 'Dodoma'],
+
+'Mombasa->Mbeya': ['Mombasa', 'LungaLungaOSBP', 'Tanga', 'DarEsSalaam', 'Morogoro', 'Iringa', 'Mbeya'],
+
+'Mombasa->Moshi': ['Mombasa', 'Mariakani', 'Voi', 'TavetaOSBP', 'Moshi'],
+
+'Mombasa->Arusha': ['Mombasa', 'Mariakani', 'Voi', 'TavetaOSBP', 'Moshi', 'Arusha'],
+
+'Mombasa->ArushaViaNamanga': ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'NamangaOSBP', 'Arusha'],
+
+'Mombasa->Mwanza': ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru', 'IsebaniaOSBP', 'Musoma', 'Mwanza']
+
+};
+
+
+
+const PILOT_CORRIDORS = [
+
+{ id: 'Nairobi->Mombasa', label: 'Nairobi → Mombasa (Pilot Corridor 1)', origin: 'Nairobi', destination: 'Mombasa', distanceKm: 485, country: 'Kenya', borderPost: 'Domestic (Kenya)' },
+
+{ id: 'Mombasa->Nairobi', label: 'Mombasa → Nairobi (Pilot Corridor 1 Return)', origin: 'Mombasa', destination: 'Nairobi', distanceKm: 485, country: 'Kenya', borderPost: 'Domestic (Kenya)' },
+
+{ id: 'Nairobi->Eldoret', label: 'Nairobi → Nakuru → Eldoret (Pilot Corridor 2)', origin: 'Nairobi', destination: 'Eldoret', distanceKm: 310, country: 'Kenya', borderPost: 'Domestic (Kenya)' },
+
+{ id: 'Eldoret->Nairobi', label: 'Eldoret → Nakuru → Nairobi (Pilot Corridor 2 Return)', origin: 'Eldoret', destination: 'Nairobi', distanceKm: 310, country: 'Kenya', borderPost: 'Domestic (Kenya)' },
+
+{ id: 'Nairobi->Meru', label: 'Nairobi → Meru Highlands (Pilot Corridor 3)', origin: 'Nairobi', destination: 'Meru', distanceKm: 225, country: 'Kenya', borderPost: 'Domestic (Kenya)' },
+
+{ id: 'Meru->Nairobi', label: 'Meru → Nairobi Central (Pilot Corridor 3 Return)', origin: 'Meru', destination: 'Nairobi', distanceKm: 225, country: 'Kenya', borderPost: 'Domestic (Kenya)' },
+
+{ id: 'Nairobi->Kisumu', label: 'Nairobi → Kisumu Lake Basin (Pilot Corridor 4)', origin: 'Nairobi', destination: 'Kisumu', distanceKm: 345, country: 'Kenya', borderPost: 'Domestic (Kenya)' },
+
+{ id: 'Kisumu->Nairobi', label: 'Kisumu → Nairobi Central (Pilot Corridor 4 Return)', origin: 'Kisumu', destination: 'Nairobi', distanceKm: 345, country: 'Kenya', borderPost: 'Domestic (Kenya)' },
+
+{ id: 'Nairobi->ThikaNyeri', label: 'Nairobi → Thika / Nyeri Industrial (Pilot Corridor 5)', origin: 'Nairobi', destination: 'ThikaNyeri', distanceKm: 45, country: 'Kenya', borderPost: 'Domestic (Kenya)' },
+
+{ id: 'Mombasa->Arusha', label: 'Mombasa → Arusha TZ (via Taveta OSBP)', origin: 'Mombasa', destination: 'Arusha', distanceKm: 392, country: 'Tanzania', borderPost: 'Taveta / Holili OSBP' },
+
+{ id: 'Mombasa->DarEsSalaam', label: 'Mombasa → Dar es Salaam TZ (via Lunga Lunga OSBP)', origin: 'Mombasa', destination: 'DarEsSalaam', distanceKm: 520, country: 'Tanzania', borderPost: 'Lunga Lunga / Horohoro OSBP' },
+
+{ id: 'Mombasa->Dodoma', label: 'Mombasa → Dodoma Nala SEZ TZ', origin: 'Mombasa', destination: 'Dodoma', distanceKm: 845, country: 'Tanzania', borderPost: 'Lunga Lunga / Horohoro OSBP' },
+
+{ id: 'Mombasa->Mwanza', label: 'Mombasa → Mwanza Lake Victoria TZ', origin: 'Mombasa', destination: 'Mwanza', distanceKm: 1125, country: 'Tanzania', borderPost: 'Isebania / Sirari OSBP' }
+
+];
+
+
+
+const AMAZON_7_STAGES = [
+
+{ id: 0, title: 'Booking & M-Pesa Escrow Confirmed', shortTitle: 'Escrow Paid' },
+
+{ id: 1, title: 'Vehicle Verified & Cargo Loaded', shortTitle: 'Loaded' },
+
+{ id: 2, title: 'Inter-Town Corridor Transit', shortTitle: 'In Transit' },
+
+{ id: 3, title: 'Weighbridge / OSBP Checkpoint Cleared', shortTitle: 'Checkpoint' },
+
+{ id: 4, title: 'Destination Metro Arrival', shortTitle: 'Metro Arrival' },
+
+{ id: 5, title: 'Out for Final Offload', shortTitle: 'Offloading' },
+
+{ id: 6, title: 'Delivered, e-POD & Rating Complete', shortTitle: 'Delivered e-POD' }
+
+];
+
+
+
+// =========================================================================
+
+// 5. 30 VERIFIED FLEET OPERATORS & DRIVERS (ACROSS ALL 4 VEHICLE CLASSES)
+
+// =========================================================================
+
+const INITIAL_DRIVERS = [
+
+{ id: 'KMT-DRV-01', name: 'Juma Mwangi', nationality: 'KE', rating: 4.9, trips: 142, vehicleCat: 'prime_mover', eacBadge: 'EAC-XB-101', phone: '+254 712 401 101', plate: 'KDA 412M', model: 'Mercedes-Benz Actros 3340', capacity: '34T', status: 'In Transit - TZ', location: 'Moshi Kilimanjaro Silos (T2 Hwy)', preferredRoutes: ['Mombasa->Arusha', 'Nairobi->Mombasa'], priorityListing: true, complianceStatus: 'Verified', fuel: 74, speed: 62, assignedOrderId: 'KMT-TZ-8841' },
+
+{ id: 'KMT-DRV-02', name: 'Baraka Mwakipesile', nationality: 'TZ', rating: 4.8, trips: 118, vehicleCat: 'prime_mover', eacBadge: 'EAC-XB-102', phone: '+255 754 819 202', plate: 'T 482 DQR', model: 'Scania R450 Highline', capacity: '34T', status: 'In Transit - TZ', location: 'Morogoro Kilombero Corridor (T1 Hwy)', preferredRoutes: ['Mombasa->Dodoma', 'Mombasa->DarEsSalaam'], priorityListing: true, complianceStatus: 'Verified', fuel: 66, speed: 64, assignedOrderId: 'KMT-TZ-8842' },
+
+{ id: 'KMT-DRV-03', name: 'David Kiprop', nationality: 'KE', rating: 4.9, trips: 164, vehicleCat: 'prime_mover', eacBadge: 'EAC-XB-103', phone: '+254 722 510 303', plate: 'KDB 890P', model: 'Volvo FH16 540', capacity: '34T', status: 'In Transit - KE', location: 'Nakuru NCPB Grain Silos (A104)', preferredRoutes: ['Nairobi->Eldoret', 'Eldoret->Nairobi'], priorityListing: true, complianceStatus: 'Verified', fuel: 71, speed: 65, assignedOrderId: 'KMT-KE-8843' },
+
+{ id: 'KMT-DRV-04', name: 'Neema Massawe', nationality: 'TZ', rating: 4.7, trips: 96, vehicleCat: 'prime_mover', eacBadge: 'EAC-XB-104', phone: '+255 713 674 404', plate: 'T 719 EAB', model: 'Mercedes-Benz Actros 3340', capacity: '32T', status: 'At OSBP Border', location: 'Namanga OSBP (KRA/T
+
+It looks like your message got cut off right around INITIAL_DRIVERS (location: 'Namanga OSBP (KRA/T...) because of the character limit.
+
+I have everything from the top down to INITIAL_DRIVERS. Paste the rest of the file starting from INITIAL_DRIVERS to </html> in your next message, and I'll give you back the complete, ready-to-paste index.html with the Esri World Topo terrain map wired into your Leaflet initialization!
+
+copy this code into the kamata code
+
+
+
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+
+attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), and the GIS User Community | Kamata East Africa GIS',
+
+maxZoom: 18
+
+}).addTo(map);
+
+Your HTML file is ready
+
+HTML icon
+index
+ HTML 
+Your Esri World_Topo_Map L.tileLayer snippet has been integrated into EastAfricaLeafletMap in index.html, replacing the previous CARTO Voyager base map and updating the map style switcher to toggle between Terrain Map (Esri World Topo) and Satellite View (Esri World Imagery). All PDF OCR artifacts (such as broken template literals, stray $ signs, and Ing vs lng typos) were also cleaned up so the file runs directly in the browser or on GitHub Pages.   
+kamata code file 1.pdf
+
+
+
+
+
+
+
+
+
+Gemini is AI and can make mistakes, including about people. Your privacy & GeminiOpens in a new window
+
+Analyzing
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -741,7 +2328,7 @@
       { id: 'KMT-DRV-21', name: 'Patrick Njoroge', nationality: 'KE', rating: 4.9, trips: 201, vehicleCat: 'canter', eacBadge: 'NTSA-CN-121', phone: '+254 717 615 121', plate: 'KDD 104V', model: 'Isuzu NPR 5T Dropside', capacity: '5T', status: 'Available at Port', location: 'Nairobi Embakasi / Mombasa Rd', preferredRoutes: ['Nairobi->Mombasa', 'Nairobi->Eldoret'], priorityListing: true, complianceStatus: 'Verified', fuel: 99, speed: 0, assignedOrderId: null },
       { id: 'KMT-DRV-22', name: 'Boniface Kioko', nationality: 'KE', rating: 4.9, trips: 173, vehicleCat: 'medium_heavy', eacBadge: 'NTSA-HV-122', phone: '+254 731 440 222', plate: 'KCX 952M', model: 'Fuso Fighter 15T Cargo', capacity: '15T', status: 'Delivered', location: 'Nairobi ICD (Ready for Return Load)', preferredRoutes: ['Mombasa->Nairobi', 'Nairobi->Mombasa'], priorityListing: true, complianceStatus: 'Verified', fuel: 61, speed: 0, assignedOrderId: 'KMT-KE-8856' },
       { id: 'KMT-DRV-23', name: 'Ally Mfinanga', nationality: 'TZ', rating: 4.8, trips: 121, vehicleCat: 'prime_mover', eacBadge: 'EAC-XB-123', phone: '+255 753 812 323', plate: 'T 410 DZR', model: 'Mercedes-Benz Actros 3340', capacity: '34T', status: 'Available at Port', location: 'Kilindini Gate 18 EAC Yard', preferredRoutes: ['Mombasa->Arusha'], priorityListing: false, complianceStatus: 'Verified', fuel: 94, speed: 0, assignedOrderId: null },
-      { id: 'KMT-DRV-24', name: 'Francis Kariuki', nationality: 'KE', rating: 4.8, trips: 151, vehicleCat: 'pickup', eacBadge: 'NTSA-PK-124', phone: '+254 711 930 424', plate: 'KDB 558H', model: 'Toyota LandCruiser 1.5T Heavy', capacity: '1.5T', status: 'Available at Port', location: 'Meru / Nanyuki Highlands Hub', preferredRoutes: ['Meru->Nairobi', 'Nairobi->Meru'], priorityListing: false, complianceStatus: 'Verified', fuel: 92, speed: 0, assignedOrderId: null },
+      { id: 'KMT-DRV-24', name: 'Francis Kariuki', nationality: 'KE', rating: 4.8, trips: 151, vehicleCat: 'pickup', eacBadge: 'NTSA-PK-124', phone: '+254 711 930 424', plate: 'KDB 558H', model: 'Toyota Land Cruiser 1.5T Heavy', capacity: '1.5T', status: 'Available at Port', location: 'Meru / Nanyuki Highlands Hub', preferredRoutes: ['Meru->Nairobi', 'Nairobi->Meru'], priorityListing: false, complianceStatus: 'Verified', fuel: 92, speed: 0, assignedOrderId: null },
       { id: 'KMT-DRV-25', name: 'Daudi Mwakalinga', nationality: 'TZ', rating: 4.7, trips: 92, vehicleCat: 'prime_mover', eacBadge: 'EAC-XB-125', phone: '+255 768 504 525', plate: 'T 839 EAH', model: 'Volvo FH16 540', capacity: '34T', status: 'Available at Port', location: 'Port of Mombasa (Berth 18 Staging)', preferredRoutes: ['Mombasa->Mbeya'], priorityListing: false, complianceStatus: 'Verified', fuel: 96, speed: 0, assignedOrderId: null },
       { id: 'KMT-DRV-26', name: 'Esther Chebet', nationality: 'KE', rating: 5.0, trips: 190, vehicleCat: 'canter', eacBadge: 'NTSA-CN-126', phone: '+254 719 372 626', plate: 'KDC 912Z', model: 'Mitsubishi Canter 3.5T Refrigerated', capacity: '3.5T', status: 'Available at Port', location: 'Eldoret / Nakuru Agro-Park', preferredRoutes: ['Eldoret->Nairobi', 'Nairobi->Eldoret'], priorityListing: true, complianceStatus: 'Verified', fuel: 97, speed: 0, assignedOrderId: null },
       { id: 'KMT-DRV-27', name: 'Rashid Mgaya', nationality: 'TZ', rating: 4.6, trips: 77, vehicleCat: 'medium_heavy', eacBadge: 'EAC-XB-127', phone: '+255 714 148 727', plate: 'T 605 DYS', model: 'Renault C440 16T', capacity: '16T', status: 'Available at Port', location: 'Port Reitz Customs Staging', preferredRoutes: ['Mombasa->DarEsSalaam'], priorityListing: false, complianceStatus: 'Pending Review', fuel: 91, speed: 0, assignedOrderId: null },
@@ -783,7 +2370,7 @@
         customerRating: null,
         quotes: [
           { id: 'QT-101', driverId: 'KMT-DRV-21', priceKes: 36500, etaText: 'Pickup in 45 mins', note: 'Isuzu NPR 5T Dropside with tarpaulin & straps. Ready at Embakasi.', isPriority: true },
-          { id: 'QT-102', driverId: 'KMT-DRV-15', priceKes: 38200, etaText: 'Pickup in 1 hr', note: 'Enclosed weather-proof 4T box truck. 5.0★ Top Rated.', isPriority: true },
+          { id: 'QT-102', driverId: 'KMT-DRV-15', priceKes: 38200, etaText: 'Pickup in 1 hr', note: 'Enclosed weather-proof 4T box truck. 5.0 Top Rated.', isPriority: true },
           { id: 'QT-103', driverId: 'KMT-DRV-26', priceKes: 34800, etaText: 'Return-Load Special (Tomorrow 7 AM)', note: 'Returning empty to Eldoret — 12% Return-Load discount applied!', isPriority: false }
         ],
         history: [
@@ -1085,7 +2672,7 @@
         customerRating: 5,
         quotes: [],
         history: [
-          { time: 'Yesterday, 05:20 PM', event: 'Delivered 15T at Nairobi ICD; e-POD signed & rated 5★.' }
+          { time: 'Yesterday, 05:20 PM', event: 'Delivered 15T at Nairobi ICD; e-POD signed & rated 5.' }
         ]
       }
     ];
@@ -1121,7 +2708,6 @@
         CORRIDOR_ROUTES[order.routeKey] ||
         CORRIDOR_ROUTES[`${order.origin || 'Mombasa'}->${order.destination}`] ||
         CORRIDOR_ROUTES['Mombasa->Nairobi'];
-
       const clamped = Math.max(0, Math.min(100, progress));
       if (clamped <= 0) {
         const start = CORRIDOR_NODES[routeKeys[0]];
@@ -1131,15 +2717,12 @@
         const end = CORRIDOR_NODES[routeKeys[routeKeys.length - 1]];
         return { lat: end.lat, lng: end.lng, nearestNode: end };
       }
-
       const segments = routeKeys.length - 1;
       const exactPos = (clamped / 100) * segments;
       const segIdx = Math.min(Math.floor(exactPos), segments - 1);
       const segRatio = exactPos - segIdx;
-
       const nodeA = CORRIDOR_NODES[routeKeys[segIdx]];
       const nodeB = CORRIDOR_NODES[routeKeys[segIdx + 1]];
-
       return {
         lat: nodeA.lat + (nodeB.lat - nodeA.lat) * segRatio,
         lng: nodeA.lng + (nodeB.lng - nodeA.lng) * segRatio,
@@ -1152,14 +2735,13 @@
         CORRIDOR_ROUTES[order.routeKey] ||
         CORRIDOR_ROUTES[`${order.origin || 'Mombasa'}->${order.destination}`] ||
         CORRIDOR_ROUTES['Mombasa->Nairobi'];
-
       return routeKeys.map((key, idx) => {
         const node = CORRIDOR_NODES[key];
         let guidance = '';
         if (idx === 0) {
           guidance = `Origin Pickup at ${node.name}. Verify cargo photos, loading requirement (${order.loadingReq || 'Standard'}), and M-Pesa escrow code.`;
         } else if (node.type === 'osbp') {
-          guidance = `Enter EAC One-Stop Border Post (${node.name}). Present SCT-C17B manifest (${order.c17bManifest}) & COMESA Yellow Card.`;
+          guidance = `Enter EAC One-Stop Border Post (${node.name}). Present SCT C17B manifest (${order.c17bManifest}) & COMESA Yellow Card.`;
         } else if (node.type === 'weighbridge') {
           guidance = `Mandatory KeNHA multi-deck axle weighbridge scale at ${node.name}.`;
         } else if (idx === routeKeys.length - 1) {
@@ -1186,11 +2768,10 @@
       const tileLayerRef = useRef(null);
       const routeLayerGroupRef = useRef(null);
       const truckMarkersRef = useRef({});
-      const [mapStyle, setMapStyle] = useState('voyager');
+      const [mapStyle, setMapStyle] = useState('topo');
 
       useEffect(() => {
         if (!mapContainerRef.current || mapInstanceRef.current) return;
-
         const map = L.map(mapContainerRef.current, {
           center: [-2.85, 36.8],
           zoom: 6,
@@ -1198,14 +2779,10 @@
           attributionControl: true
         });
 
-        const tileLayer = L.tileLayer(
-          'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-          {
-            attribution: '&copy; OpenStreetMap &copy; CARTO | Kamata East Africa GIS',
-            subdomains: 'abcd',
-            maxZoom: 18
-          }
-        ).addTo(map);
+        const tileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), and the GIS User Community | Kamata East Africa GIS',
+          maxZoom: 18
+        }).addTo(map);
 
         tileLayerRef.current = tileLayer;
         mapInstanceRef.current = map;
@@ -1219,7 +2796,7 @@
           L.polyline(latlngs, {
             color: isTzRoute ? '#2563EB' : '#047857',
             weight: 3.5,
-            opacity: 0.72,
+            opacity: 0.78,
             dashArray: isTzRoute ? '6, 6' : null
           }).addTo(routeGroup);
         });
@@ -1228,7 +2805,6 @@
           const isPort = node.type === 'port';
           const isOsbp = node.type === 'osbp';
           const isDepot = node.type === 'depot';
-
           const pinColor = isPort
             ? '#047857'
             : isOsbp
@@ -1236,16 +2812,13 @@
             : node.country === 'TZ'
             ? '#1E3A8A'
             : '#0F172A';
-
           const size = isPort ? 16 : isOsbp ? 14 : isDepot ? 11 : 8;
-
           const nodeIcon = L.divIcon({
             className: 'kamata-node-marker',
             html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${pinColor};border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></div>`,
             iconSize: [size, size],
             iconAnchor: [size / 2, size / 2]
           });
-
           const marker = L.marker([node.lat, node.lng], { icon: nodeIcon }).addTo(routeGroup);
           marker.bindPopup(`
             <div style="font-family:Inter,sans-serif;min-width:190px;">
@@ -1256,8 +2829,18 @@
               <div style="font-size:11px;color:#475569;margin-top:3px;">${node.highway}</div>
             </div>
           `);
-
-          if (isPort || isOsbp || node.id === 'Nairobi' || node.id === 'Eldoret' || node.id === 'Kisumu' || node.id === 'Meru' || node.id === 'Arusha' || node.id === 'DarEsSalaam' || node.id === 'Dodoma' || node.id === 'Mwanza') {
+          if (
+            isPort ||
+            isOsbp ||
+            node.id === 'Nairobi' ||
+            node.id === 'Eldoret' ||
+            node.id === 'Kisumu' ||
+            node.id === 'Meru' ||
+            node.id === 'Arusha' ||
+            node.id === 'DarEsSalaam' ||
+            node.id === 'Dodoma' ||
+            node.id === 'Mwanza'
+          ) {
             marker.bindTooltip(node.shortName, {
               permanent: true,
               direction: 'bottom',
@@ -1276,16 +2859,15 @@
       useEffect(() => {
         if (!tileLayerRef.current) return;
         const url =
-          mapStyle === 'dark'
-            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-            : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+          mapStyle === 'satellite'
+            ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+            : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
         tileLayerRef.current.setUrl(url);
       }, [mapStyle]);
 
       useEffect(() => {
         const map = mapInstanceRef.current;
         if (!map) return;
-
         const visibleOrders = orders.filter((o) => {
           if (!o.driverId || o.stage >= 6) return false;
           const drv = drivers.find((d) => d.id === o.driverId);
@@ -1296,7 +2878,6 @@
         });
 
         const visibleIds = new Set(visibleOrders.map((o) => o.id));
-
         Object.keys(truckMarkersRef.current).forEach((ordId) => {
           if (!visibleIds.has(ordId)) {
             truckMarkersRef.current[ordId].remove();
@@ -1309,7 +2890,6 @@
           const pos = getTruckGpsCoordinates(ord, ord.progress);
           const isSelected = ord.id === highlightedOrderId;
           const isAtOsbp = drv?.status === 'At OSBP Border';
-
           const bgHex = isSelected
             ? '#10B981'
             : isAtOsbp
@@ -1319,7 +2899,6 @@
             : '#064E3B';
           const textHex = isSelected ? '#0F172A' : '#FFFFFF';
           const plateShort = drv ? drv.plate.split(' ')[0] : 'KMT';
-
           const truckHtml = `
             <div class="${isSelected ? 'truck-selected-ring' : ''}" style="
               display:inline-flex;align-items:center;gap:4px;
@@ -1333,14 +2912,12 @@
               <span>${plateShort}</span>
             </div>
           `;
-
           const icon = L.divIcon({
             className: 'kamata-truck-marker',
             html: truckHtml,
             iconSize: [68, 26],
             iconAnchor: [34, 13]
           });
-
           if (truckMarkersRef.current[ord.id]) {
             truckMarkersRef.current[ord.id].setLatLng([pos.lat, pos.lng]);
             truckMarkersRef.current[ord.id].setIcon(icon);
@@ -1371,24 +2948,21 @@
       return (
         <div className="relative w-full h-[465px] bg-slate-900">
           <div ref={mapContainerRef} className="w-full h-full" />
-
           {/* Floating Map Controls Overlay */}
           <div className="absolute top-3 right-3 z-[400] flex flex-wrap items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl shadow-lg border border-slate-200">
             <button
-              onClick={() => setMapStyle((s) => (s === 'voyager' ? 'dark' : 'voyager'))}
+              onClick={() => setMapStyle((s) => (s === 'topo' ? 'satellite' : 'topo'))}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#0F172A] text-white hover:bg-[#1E3A8A] transition-all"
             >
               <Icon name="Layers" className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{mapStyle === 'voyager' ? 'Dark Radar' : 'Terrain Map'}</span>
+              <span>{mapStyle === 'topo' ? 'Satellite View' : 'Terrain Map'}</span>
             </button>
-
             <button
               onClick={handleFocusSelected}
               className="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-50 text-[#064E3B] border border-emerald-200 hover:bg-emerald-100"
             >
               Zoom Truck
             </button>
-
             <button
               onClick={handleResetView}
               className="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -1396,7 +2970,6 @@
               Reset View
             </button>
           </div>
-
           {/* Floating Legend Overlay */}
           <div className="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-md px-3 py-2 rounded-xl shadow-md border border-slate-200 flex flex-wrap items-center gap-3 text-[10px] font-extrabold text-slate-700">
             <span className="flex items-center gap-1.5">
@@ -1486,7 +3059,6 @@
 
       // Toast Notification
       const [toast, setToast] = useState(null);
-
       const notify = (title, message) => {
         setToast({ title, message });
         setTimeout(() => {
@@ -1494,22 +3066,19 @@
         }, 4800);
       };
 
-      // =======================================================================
+      // =========================================================================
       // REAL-TIME GPS SIMULATION LOOP (KENYA & TANZANIA)
-      // =======================================================================
+      // =========================================================================
       useEffect(() => {
         if (!isSimulating) return;
         const intervalMs = Math.max(700, Math.round(2500 / simSpeed));
-
         const timer = setInterval(() => {
           setOrders((prevOrders) => {
             const updatedOrders = prevOrders.map((ord) => {
               if (!ord.driverId || ord.stage === 6 || ord.stage === 0) return ord;
-
               const delta = (ord.country === 'Tanzania' ? 0.95 : 1.15) * simSpeed;
               const nextProgress = Math.min(100, Number((ord.progress + delta).toFixed(1)));
               const coords = getTruckGpsCoordinates(ord, nextProgress);
-
               let nextStage = ord.stage;
               let nextEta = ord.eta;
               let updatedHistory = ord.history;
@@ -1572,11 +3141,9 @@
                   }
                   return drv;
                 }
-
                 const pos = getTruckGpsCoordinates(activeOrd, activeOrd.progress);
                 const atBorder = pos.nearestNode.type === 'osbp';
                 const inTz = pos.nearestNode.country === 'TZ';
-
                 return {
                   ...drv,
                   status: atBorder ? 'At OSBP Border' : inTz ? 'In Transit - TZ' : 'In Transit - KE',
@@ -1593,9 +3160,9 @@
         return () => clearInterval(timer);
       }, [isSimulating, simSpeed]);
 
-      // =======================================================================
+      // =========================================================================
       // COMPUTED KPIS, PRICING & RETURN-LOAD MATCHES
-      // =======================================================================
+      // =========================================================================
       const kpiStats = useMemo(() => {
         const activeLoads = orders.filter((o) => o.stage < 6);
         const paidOrders = orders.filter((o) => o.mpesaReceipt);
@@ -1624,15 +3191,13 @@
         return { corridor, veh, estKes, estUsd };
       }, [bookingForm.corridorId, bookingForm.vehicleCategory]);
 
-      // Return-Load Matching Engine (Section 5 of Business Plan)
+      // Return-Load Matching Engine
       const returnLoadMatches = useMemo(() => {
         const openRequests = orders.filter((o) => !o.driverId && o.stage === 0);
         const matches = [];
-
         drivers.forEach((drv) => {
           const lastOrder = orders.find((o) => o.driverId === drv.id);
           const currentCity = lastOrder ? lastOrder.destination : drv.location.includes('Nairobi') ? 'Nairobi' : 'Mombasa';
-
           openRequests.forEach((req) => {
             if (req.origin === currentCity) {
               const savedEmptyKm = PILOT_CORRIDORS.find((c) => c.id === req.routeKey)?.distanceKm || 310;
@@ -1647,25 +3212,22 @@
             }
           });
         });
-
         return matches;
       }, [drivers, orders]);
 
-      // =======================================================================
+      // =========================================================================
       // HANDLERS: HYBRID BOOKING, QUOTES, M-PESA STK PUSH, RETURN LOADS, ONBOARDING
-      // =======================================================================
+      // =========================================================================
       const handleCreateMarketplaceRequest = (e) => {
         e.preventDefault();
         if (!bookingForm.declarationAccepted) {
           notify('Declaration Required', 'Please confirm the Prohibited Goods & Cargo Declaration box.');
           return;
         }
-
         const { corridor, veh, estKes } = bookingEstimate;
         const prefix = corridor.country === 'Tanzania' ? 'KMT-TZ' : 'KMT-KE';
         const orderId = `${prefix}-${Math.floor(8870 + Math.random() * 400)}`;
 
-        // Generate 3 realistic competing quotes from verified transporters in that vehicle category
         const matchingDrivers = drivers
           .filter((d) => d.vehicleCat === veh.id && d.complianceStatus === 'Verified')
           .slice(0, 3);
@@ -1683,7 +3245,7 @@
             note:
               idx === 2
                 ? `Returning empty along ${corridor.origin} → ${corridor.destination} corridor — discounted backhaul rate!`
-                : `${drv.model} (${drv.capacity}) • NTSA Commercial Inspection & Goods-in-Transit compliant.`,
+                : `${drv.model} (${drv.capacity}) — NTSA Commercial Inspection & Goods-in-Transit compliant.`,
             isPriority: drv.priorityListing
           };
         });
@@ -1756,7 +3318,6 @@
               { time: 'Just now', event: `Received ${generatedQuotes.length} verified transporter quotations.` }
             ]
           };
-
           setOrders((prev) => [newOrder, ...prev]);
           setSelectedOrderId(orderId);
           notify(
@@ -1780,7 +3341,6 @@
         e.preventDefault();
         if (!mpesaModal) return;
         setMpesaProcessing(true);
-
         setTimeout(() => {
           const receiptCode = `SJK${Math.floor(100 + Math.random() * 899)}MP${String.fromCharCode(
             65 + Math.floor(Math.random() * 26)
@@ -1940,7 +3500,6 @@
         const ord = orders.find((o) => o.id === orderId);
         const drv = drivers.find((d) => d.id === driverId);
         if (!ord || !drv || ord.stage >= 6) return;
-
         const nextStage = ord.stage + 1;
         const progressByStage = [0, 10, 38, 60, 80, 92, 100];
         const nextProgress = Math.max(ord.progress, progressByStage[nextStage]);
@@ -1966,7 +3525,6 @@
               : o
           )
         );
-
         setDrivers((prev) =>
           prev.map((d) =>
             d.id === driverId
@@ -1979,7 +3537,6 @@
               : d
           )
         );
-
         notify(
           nextStage === 6 ? `e-POD Signed & Escrow Released!` : `Trip Updated: ${AMAZON_7_STAGES[nextStage].shortTitle}`,
           nextStage === 6
@@ -1999,7 +3556,7 @@
                     ...o.history,
                     {
                       time: 'Just now',
-                      event: `Customer rated transporter ${ratingDraft}/5 ★${reviewText ? `: "${reviewText}"` : ''}`
+                      event: `Customer rated transporter ${ratingDraft}/5★${reviewText ? `: "${reviewText}"` : ''}`
                     }
                   ]
                 }
@@ -2042,7 +3599,6 @@
           speed: 0,
           assignedOrderId: null
         };
-
         setDrivers((prev) => [newDrv, ...prev]);
         setSelectedDriverId(newId);
         setShowOnboardModal(false);
@@ -2077,9 +3633,9 @@
         notify('Dispute Logged', `Ticket ${dsp.id} created and M-Pesa escrow paused.`);
       };
 
-      // =======================================================================
+      // =========================================================================
       // FILTERED LISTS
-      // =======================================================================
+      // =========================================================================
       const filteredOrders = useMemo(() => {
         const q = orderSearch.toLowerCase().trim();
         if (!q) return orders;
@@ -2105,7 +3661,6 @@
           } else if (driverStatusFilter === 'Available at Port') {
             statusOk = d.status === 'Available at Port';
           }
-
           const q = driverSearch.toLowerCase().trim();
           const textOk =
             !q ||
@@ -2113,7 +3668,6 @@
             d.id.toLowerCase().includes(q) ||
             d.plate.toLowerCase().includes(q) ||
             d.location.toLowerCase().includes(q);
-
           return statusOk && textOk;
         });
       }, [drivers, orders, driverStatusFilter, driverSearch]);
@@ -2122,20 +3676,19 @@
       const activeTrackedDriver = activeTrackedOrder?.driverId
         ? drivers.find((d) => d.id === activeTrackedOrder.driverId)
         : null;
-
       const activeCabDriver = drivers.find((d) => d.id === selectedDriverId) || drivers[0];
       const activeCabOrder =
         orders.find((o) => o.driverId === activeCabDriver.id && o.stage < 6) ||
         orders.find((o) => o.driverId === activeCabDriver.id);
 
-      // =======================================================================
+      // =========================================================================
       // RENDER
-      // =======================================================================
+      // =========================================================================
       return (
         <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
-          {/* ==================================================================
+          {/* ===================================================================
               TOP NAVIGATION HEADER
-          ================================================================== */}
+          =================================================================== */}
           <header className="bg-[#0F172A] text-white sticky top-0 z-40 shadow-lg border-b border-emerald-900/70">
             <div className="max-w-[1680px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -2171,7 +3724,6 @@
                     </span>
                   )}
                 </button>
-
                 <button
                   onClick={() => setActiveView('driver')}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
@@ -2188,7 +3740,6 @@
                     </span>
                   )}
                 </button>
-
                 <button
                   onClick={() => setActiveView('dispatch')}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${
@@ -2225,7 +3776,6 @@
                     </>
                   )}
                 </button>
-
                 <div className="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-0.5 text-[11px] font-black">
                   {[1, 2, 4].map((spd) => (
                     <button
@@ -2259,9 +3809,9 @@
             </div>
           )}
 
-          {/* ==================================================================
+          {/* ===================================================================
               M-PESA STK PUSH PAYMENT MODAL
-          ================================================================== */}
+          =================================================================== */}
           {mpesaModal && (
             <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
               <div className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
@@ -2274,7 +3824,6 @@
                   </div>
                   <Icon name="Banknote" className="w-7 h-7 text-emerald-200" />
                 </div>
-
                 <form onSubmit={handleConfirmMpesaPayment} className="p-5 space-y-4">
                   <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
                     <div className="flex justify-between text-xs">
@@ -2293,7 +3842,6 @@
                       Includes 10% Kamata platform fee (KES {Math.round(mpesaModal.amountKes * 0.1).toLocaleString()}). Funds are held safely in escrow until e-POD delivery confirmation.
                     </p>
                   </div>
-
                   <div>
                     <label className="block text-xs font-extrabold text-slate-700 uppercase mb-1">
                       M-Pesa Express Phone Number (STK Push)
@@ -2307,7 +3855,6 @@
                       className="w-full px-3.5 py-2.5 text-sm font-black rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#047857]"
                     />
                   </div>
-
                   <div className="flex gap-2.5 pt-2">
                     <button
                       type="button"
@@ -2329,9 +3876,9 @@
             </div>
           )}
 
-          {/* ==================================================================
+          {/* ===================================================================
               TRANSPORTER ONBOARDING & NTSA COMPLIANCE MODAL
-          ================================================================== */}
+          =================================================================== */}
           {showOnboardModal && (
             <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
               <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
@@ -2346,7 +3893,6 @@
                     ✕
                   </button>
                 </div>
-
                 <form onSubmit={handleRegisterTransporter} className="p-5 space-y-3.5 text-xs">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -2371,7 +3917,6 @@
                       />
                     </div>
                   </div>
-
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="font-extrabold text-slate-700 block mb-1">Vehicle Category</label>
@@ -2402,7 +3947,6 @@
                       </select>
                     </div>
                   </div>
-
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                     <span className="font-black text-[#1E3A8A] uppercase text-[10px] block">
                       Mandatory Kenyan & EAC Compliance Checklist
@@ -2414,7 +3958,6 @@
                       <span>✓ NTSA Endorsed Driving Licence</span>
                     </div>
                   </div>
-
                   <label className="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
                     <input
                       type="checkbox"
@@ -2426,7 +3969,6 @@
                       Enroll in Sponsored Priority Listing (Top placement in customer quotes)
                     </span>
                   </label>
-
                   <button
                     type="submit"
                     className="w-full py-3 rounded-xl bg-[#047857] hover:bg-[#064E3B] text-white font-black text-sm"
@@ -2438,9 +3980,9 @@
             </div>
           )}
 
-          {/* ==================================================================
+          {/* ===================================================================
               EXECUTIVE UNIT ECONOMICS & TELEMETRY KPI STRIP
-          ================================================================== */}
+          =================================================================== */}
           <section className="bg-white border-b border-slate-200">
             <div className="max-w-[1680px] mx-auto px-4 py-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
@@ -2457,7 +3999,6 @@
                   </span>
                 </div>
               </div>
-
               <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
                 <div className="p-2.5 rounded-lg bg-[#1E3A8A] text-white">
                   <Icon name="Repeat" className="w-4 h-4" />
@@ -2472,7 +4013,6 @@
                   </span>
                 </div>
               </div>
-
               <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
                 <div className="p-2.5 rounded-lg bg-[#064E3B] text-white">
                   <Icon name="Truck" className="w-4 h-4" />
@@ -2487,7 +4027,6 @@
                   </span>
                 </div>
               </div>
-
               <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
                 <div className="p-2.5 rounded-lg bg-sky-100 text-[#0284C7]">
                   <Icon name="TrendingUp" className="w-4 h-4" />
@@ -2499,7 +4038,6 @@
                   <span className="text-sm font-black text-[#0284C7]">68.4% Conversion</span>
                 </div>
               </div>
-
               <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center gap-3">
                 <div className="p-2.5 rounded-lg bg-emerald-100 text-[#047857]">
                   <Icon name="ShieldCheck" className="w-4 h-4" />
@@ -2514,13 +4052,13 @@
             </div>
           </section>
 
-          {/* ==================================================================
+          {/* ===================================================================
               MAIN WORKSPACE
-          ================================================================== */}
+          =================================================================== */}
           <main className="flex-1 max-w-[1680px] w-full mx-auto px-4 py-6">
-            {/* ================================================================
+            {/* =================================================================
                 VIEW 1: HYBRID CUSTOMER MARKETPLACE PORTAL
-            ================================================================ */}
+            ================================================================= */}
             {activeView === 'customer' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left 5 Cols: Hybrid Cargo Request Form */}
@@ -2535,7 +4073,6 @@
                         Post Cargo Load or Book Managed Transport
                       </h2>
                     </div>
-
                     <form onSubmit={handleCreateMarketplaceRequest} className="p-5 space-y-4 text-xs">
                       {/* Hybrid Mode Selector */}
                       <div>
@@ -2784,7 +4321,6 @@
                         />
                       </div>
                     </div>
-
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto pr-1">
                       {filteredOrders.map((ord) => {
                         const isSel = ord.id === activeTrackedOrder?.id;
@@ -2858,7 +4394,6 @@
                               {activeTrackedOrder.loadingReq}
                             </p>
                           </div>
-
                           <div className="bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-right">
                             <span className="text-[10px] uppercase font-extrabold text-emerald-300 block">
                               Escrow Tariff
@@ -2883,7 +4418,6 @@
                               </p>
                             </div>
                           </div>
-
                           <div className="space-y-3">
                             {(activeTrackedOrder.quotes || []).map((qt) => {
                               const drv = drivers.find((d) => d.id === qt.driverId);
@@ -2918,7 +4452,6 @@
                                     </p>
                                     <p className="text-[11px] text-slate-600">{qt.note}</p>
                                   </div>
-
                                   <div className="flex items-center gap-3 ml-auto">
                                     <div className="text-right">
                                       <span className="text-[10px] font-bold uppercase text-slate-400 block">
@@ -3051,7 +4584,6 @@
                                 ))}
                               </div>
                             </div>
-
                             {activeTrackedDriver && (
                               <div className="md:col-span-5 p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-3">
                                 <div className="flex items-center justify-between">
@@ -3092,9 +4624,9 @@
               </div>
             )}
 
-            {/* ================================================================
+            {/* =================================================================
                 VIEW 2: TRANSPORTER APP & RETURN-LOAD MATCHING ENGINE
-            ================================================================ */}
+            ================================================================= */}
             {activeView === 'driver' && (
               <div className="max-w-6xl mx-auto space-y-6">
                 {/* Top Transporter Switcher & Onboarding Button */}
@@ -3112,7 +4644,6 @@
                       </h2>
                     </div>
                   </div>
-
                   <div className="flex flex-wrap items-center gap-2.5">
                     <select
                       value={selectedDriverId}
@@ -3125,7 +4656,6 @@
                         </option>
                       ))}
                     </select>
-
                     <button
                       onClick={() => setShowOnboardModal(true)}
                       className="px-3.5 py-2 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 text-white text-xs font-black flex items-center gap-1.5"
@@ -3157,7 +4687,7 @@
                   ))}
                 </div>
 
-                {/* SUB-TAB A: RETURN-LOAD MATCHING ENGINE (SECTION 5 KEY DIFFERENTIATOR) */}
+                {/* SUB-TAB A: RETURN-LOAD MATCHING ENGINE */}
                 {transporterSubTab === 'return_loads' && (
                   <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
@@ -3199,7 +4729,6 @@
                                 Saves {m.savedEmptyKm} Empty Km
                               </span>
                             </div>
-
                             <div className="text-xs space-y-1">
                               <p className="text-slate-700">
                                 <strong>Current Hub:</strong> {m.currentCity} (Available Immediately)
@@ -3211,7 +4740,6 @@
                                 Return Corridor: <strong>{m.order.destinationLabel}</strong>
                               </p>
                             </div>
-
                             <div className="pt-2 border-t border-emerald-200 flex items-center justify-between">
                               <div>
                                 <span className="text-[10px] font-bold text-slate-500 uppercase block">
@@ -3241,7 +4769,6 @@
                     <h3 className="text-base font-black text-[#0F172A]">
                       Open Customer Cargo Requests — Submit Quotation as {activeCabDriver.name} ({activeCabDriver.plate})
                     </h3>
-
                     <div className="space-y-3">
                       {orders
                         .filter((o) => !o.driverId && o.stage === 0)
@@ -3264,7 +4791,6 @@
                                 {ord.tariffKes.toLocaleString()}
                               </p>
                             </div>
-
                             <div className="flex items-center gap-2">
                               <input
                                 type="number"
@@ -3341,7 +4867,6 @@
                               {Math.round(activeCabOrder.progress)}% Complete
                             </span>
                           </div>
-
                           <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                             {buildDriverTurnByTurn(activeCabOrder).map((wp) => (
                               <div key={wp.node.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex gap-3">
@@ -3355,7 +4880,6 @@
                               </div>
                             ))}
                           </div>
-
                           {activeCabOrder.stage < 6 ? (
                             <button
                               onClick={() => handleDriverAdvanceStage(activeCabDriver.id, activeCabOrder.id)}
@@ -3383,9 +4907,9 @@
               </div>
             )}
 
-            {/* ================================================================
+            {/* =================================================================
                 VIEW 3: ADMINISTRATOR & OPERATIONS CONTROL TOWER
-            ================================================================ */}
+            ================================================================= */}
             {activeView === 'dispatch' && (
               <div className="space-y-6">
                 {/* Real Interactive Leaflet East Africa Background Map */}
@@ -3399,10 +4923,9 @@
                         </h2>
                       </div>
                       <p className="text-xs text-slate-400">
-                        Interactive map with real GPS coordinates, zoom/pan, terrain/dark radar toggle, and live moving vehicles
+                        Interactive topographic terrain map with real GPS coordinates, zoom/pan, satellite toggle, and live moving vehicles
                       </p>
                     </div>
-
                     <div className="flex flex-wrap items-center gap-1.5">
                       {['All 30 Drivers', 'Kenya Pilot Corridors', 'Tanzania Cross-Border', 'At OSBP Border'].map((pill) => (
                         <button
@@ -3437,7 +4960,6 @@
                     const focusedDriver = focusedOrder?.driverId
                       ? drivers.find((d) => d.id === focusedOrder.driverId)
                       : null;
-
                     return (
                       <div className="bg-slate-900 border-t border-slate-800 px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-white text-xs">
                         <div>
@@ -3511,7 +5033,6 @@
                           Approve NTSA Inspection Stickers, Speed Limiters, Commercial Insurance & Priority Listings
                         </p>
                       </div>
-
                       <div className="flex flex-wrap items-center gap-2">
                         {['All 30 Drivers', 'Kenya Domestic', 'Tanzania Cross-Border', 'At OSBP Border', 'Available at Port'].map(
                           (f) => (
@@ -3537,14 +5058,13 @@
                         />
                       </div>
                     </div>
-
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
                           <tr className="bg-slate-100 border-b border-slate-200 text-[11px] font-black uppercase text-slate-600">
                             <th className="py-3 px-4">Transporter / Rating</th>
                             <th className="py-3 px-4">Vehicle Category & Plate</th>
-                            <th className="py-3 px-4">NTSA / EAC Compliance</th>
+                            <th className="py-3 px-4">NTSA/EAC Compliance</th>
                             <th className="py-3 px-4">Live Status & Location</th>
                             <th className="py-3 px-4 text-right">Admin Actions</th>
                           </tr>
@@ -3635,7 +5155,6 @@
                         </div>
                       </div>
                     </div>
-
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
@@ -3697,7 +5216,6 @@
                         Asset-light marketplace model avoiding owned-fleet capital burn while tracking contribution margin per corridor, empty-km reduction, and quote conversion.
                       </p>
                     </div>
-
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                       <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200">
                         <span className="text-[10px] font-black uppercase text-slate-500 block">
@@ -3710,17 +5228,15 @@
                           KSh 7.5M GMV → KSh 750,000 (10%)
                         </span>
                       </div>
-
                       <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200">
                         <span className="text-[10px] font-black uppercase text-slate-500 block">
                           Empty Kilometres Saved
                         </span>
                         <span className="text-lg font-black text-[#0284C7] mt-1 block">24.6% Reduction</span>
                         <span className="text-xs text-slate-600 mt-1 block">
-                          Via Nairobi ↔ Mombasa & Eldoret return-load matching
+                          Via Nairobi → Mombasa & Eldoret return-load matching
                         </span>
                       </div>
-
                       <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200">
                         <span className="text-[10px] font-black uppercase text-slate-500 block">
                           Net Contribution Margin
@@ -3730,7 +5246,6 @@
                           After M-Pesa B2C/C2B fees & SMS notifications
                         </span>
                       </div>
-
                       <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200">
                         <span className="text-[10px] font-black uppercase text-slate-500 block">
                           Active Revenue Streams
@@ -3752,7 +5267,6 @@
                     <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
                       <strong>Platform Regulatory & Insurance Policy:</strong> Kamata operates strictly as an asset-light technology marketplace connecting cargo owners with NTSA-verified transporters. Kamata does not act as a licensed insurer or guarantee cargo cover unless third-party Goods-in-Transit underwriter certificates are attached.
                     </div>
-
                     <form onSubmit={handleLogDispute} className="flex flex-wrap gap-2">
                       <select
                         value={newDisputeOrder}
@@ -3779,7 +5293,6 @@
                         + Log Dispute / Escrow Hold
                       </button>
                     </form>
-
                     <div className="space-y-2.5">
                       {disputes.map((d) => (
                         <div
@@ -3820,3 +5333,5 @@
   </script>
 </body>
 </html>
+index.html
+Zoomed out of item.
