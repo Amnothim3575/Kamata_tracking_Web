@@ -1474,6 +1474,53 @@
         };
       }, []);
 
+      // Live tile layer switcher: Terrain (Esri Topo), Street (OSM), Dark Radar (OSM + CSS filter), Satellite (Esri World Imagery)
+      useEffect(() => {
+        const map = mapInstanceRef.current;
+        if (!map) return;
+
+        if (tileLayerRef.current) {
+          map.removeLayer(tileLayerRef.current);
+          tileLayerRef.current = null;
+        }
+
+        const layers = {
+          terrain: {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+            options: {
+              attribution: 'Tiles &copy; Esri',
+              maxZoom: 18
+            }
+          },
+          street: {
+            url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            options: {
+              attribution: '&copy; OpenStreetMap contributors',
+              maxZoom: 19
+            }
+          },
+          dark: {
+            url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            options: {
+              attribution: '&copy; OpenStreetMap contributors',
+              maxZoom: 19,
+              className: 'dark-radar-tiles'
+            }
+          },
+          satellite: {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            options: {
+              attribution: 'Tiles &copy; Esri World Imagery',
+              maxZoom: 18
+            }
+          }
+        };
+
+        const chosen = layers[mapStyle] || layers.terrain;
+        tileLayerRef.current = L.tileLayer(chosen.url, chosen.options).addTo(map);
+        tileLayerRef.current.bringToBack();
+      }, [mapStyle]);
+
       useEffect(() => {
         const incidentGroup = incidentLayerGroupRef.current;
         if (!incidentGroup) return;
@@ -1726,6 +1773,31 @@
     // =========================================================================
     function KamataApp() {
       const [activeView, setActiveView] = useState('dispatch');
+      const [isSimulating, setIsSimulating] = useState(true);
+      const [simSpeed, setSimSpeed] = useState(1);
+      const [selectedOrderId, setSelectedOrderId] = useState('KMT-TZ-8841');
+      const [selectedDriverId, setSelectedDriverId] = useState('KMT-DRV-01');
+      const [highlightedMapOrderId, setHighlightedMapOrderId] = useState('KMT-TZ-8841');
+      const [orderSearch, setOrderSearch] = useState('');
+      const [driverSearch, setDriverSearch] = useState('');
+      const [driverStatusFilter, setDriverStatusFilter] = useState('All');
+      const [mapCorridorFilter, setMapCorridorFilter] = useState('All');
+      const [adminSubTab, setAdminSubTab] = useState('fleet');
+      const [transporterSubTab, setTransporterSubTab] = useState('return_loads');
+      const [mpesaModal, setMpesaModal] = useState(null);
+      const [mpesaPhone, setMpesaPhone] = useState('254712345678');
+      const [mpesaProcessing, setMpesaProcessing] = useState(false);
+      const [showOnboardModal, setShowOnboardModal] = useState(false);
+      const [onboardForm, setOnboardForm] = useState({
+        name: '',
+        nationality: 'KE',
+        phone: '+254 712 000 000',
+        plate: 'KDG 100A',
+        model: 'Isuzu FVR 16T',
+        vehicleCat: 'medium_heavy',
+        preferredRoute: 'Nairobi->Mombasa',
+        priorityListing: false
+      });
       const [orders, setOrders] = useState(() => [
         ...INITIAL_ORDERS,
         ...EXTRA_LIVE_FLEET.map((f) => ({
@@ -4063,7 +4135,7 @@
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        {['All 30 Drivers', 'Kenya Domestic', 'Tanzania Cross-Border', 'At OSBP Border', 'Available at Port'].map(
+                        {['All', 'Kenya Domestic', 'Tanzania Cross-Border', 'At OSBP Border', 'Available at Port'].map(
                           (f) => (
                             <button
                               key={f}
