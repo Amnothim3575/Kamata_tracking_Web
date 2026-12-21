@@ -631,6 +631,17 @@
         lng: 33.4608,
         type: 'depot',
         highway: 'T1 Southern Highlands'
+  },
+  // --- ULTRA-LONG-HAUL DRC & SOUTHERN AFRICA CORRIDOR HUBS ---
+  Lilongwe: { id: 'Lilongwe', name: 'Lilongwe Central Logistics Hub', shortName: 'Lilongwe Hub', country: 'MW', km: 1790, lat: -13.9626, lng: 33.7741, type: 'depot', highway: 'M1 / T1 Spur' },
+  Lusaka: { id: 'Lusaka', name: 'Lusaka Freight & Copperbelt Gateway', shortName: 'Lusaka Hub', country: 'ZM', km: 2140, lat: -15.3875, lng: 28.3228, type: 'depot', highway: 'T2 Great North Rd' },
+  Lubumbashi: { id: 'Lubumbashi', name: 'Lubumbashi Katanga Mining Terminal', shortName: 'Lubumbashi Hub', country: 'DRC', km: 2490, lat: -11.6647, lng: 27.4794, type: 'depot', highway: 'N1 Katanga Corridor' },
+  Kinshasa: { id: 'Kinshasa', name: 'Kinshasa West DRC River & Freight Hub', shortName: 'Kinshasa Hub', country: 'DRC', km: 3820, lat: -4.4419, lng: 15.2663, type: 'depot', highway: 'N1 West DRC Trunk' },
+  Maputo: { id: 'Maputo', name: 'Maputo Port & Corridor Terminal', shortName: 'Maputo Hub', country: 'MZ', km: 2980, lat: -25.9692, lng: 32.5732, type: 'port', highway: 'EN4 / Maputo Corridor' },
+  Johannesburg: { id: 'Johannesburg', name: 'Johannesburg / Pretoria Freight Hub', shortName: 'Johannesburg Hub', country: 'ZA', km: 3420, lat: -26.2041, lng: 28.0473, type: 'depot', highway: 'N1 North-South Trunk' },
+  Durban: { id: 'Durban', name: 'Durban South Coast Freight Terminal', shortName: 'Durban Hub', country: 'ZA', km: 3980, lat: -29.8587, lng: 31.0218, type: 'port', highway: 'N3 Freight Corridor' },
+  CapeTown: { id: 'CapeTown', name: 'Cape Town Southern Terminus', shortName: 'Cape Town Hub', country: 'ZA', km: 4820, lat: -33.9249, lng: 18.4241, type: 'depot', highway: 'N1 Cape Corridor' },
+};
       }
     };
 
@@ -710,7 +721,15 @@
       'Mombasa->Moshi': ['Mombasa', 'Mariakani', 'Voi', 'TavetaOSBP', 'Moshi'],
       'Mombasa->Arusha': ['Mombasa', 'Mariakani', 'Voi', 'TavetaOSBP', 'Moshi', 'Arusha'],
       'Mombasa->ArushaViaNamanga': ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'NamangaOSBP', 'Arusha'],
-      'Mombasa->Mwanza': ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru', 'IsebaniaOSBP', 'Musoma', 'Mwanza']
+      'Mombasa->Mwanza': ['Mombasa', 'Mariakani', 'Voi', 'MtitoAndei', 'Machakos', 'Nairobi', 'Naivasha', 'Nakuru', 'IsebaniaOSBP', 'Musoma', 'Mwanza'],
+        
+        // --- ULTRA-LONG-HAUL CORRIDORS (strictly medium_heavy & prime_mover) ---
+  'DarEsSalaam->Kinshasa': ['DarEsSalaam', 'Dodoma', 'Mbeya', 'Lusaka', 'Lubumbashi', 'Kinshasa'],
+  'Mombasa->Johannesburg': ['Mombasa', 'DarEsSalaam', 'Mbeya', 'Lusaka', 'Johannesburg'],
+  'Mombasa->CapeTown': ['Mombasa', 'DarEsSalaam', 'Mbeya', 'Lusaka', 'Johannesburg', 'CapeTown'],
+  'Mombasa->Durban': ['Mombasa', 'DarEsSalaam', 'Mbeya', 'Lilongwe', 'Maputo', 'Durban'],
+  'Mombasa->Maputo': ['Mombasa', 'DarEsSalaam', 'Mbeya', 'Lilongwe', 'Maputo'],
+  'DarEsSalaam->Lusaka': ['DarEsSalaam', 'Dodoma', 'Mbeya', 'Lusaka'],
     };
 
     const PILOT_CORRIDORS = [
@@ -775,7 +794,7 @@
       { id: 'KMT-DRV-30', name: 'Faith Mutindi', nationality: 'KE', rating: 4.9, trips: 158, vehicleCat: 'pickup', eacBadge: 'NTSA-PK-130', phone: '+254 723 764 030', plate: 'KDD 520R', model: 'Toyota Hilux 1.2T Utility', capacity: '1.2T', status: 'Available at Port', location: 'Nairobi Syokimau / Athi River', preferredRoutes: ['Nairobi->Mombasa', 'Nairobi->ThikaNyeri'], priorityListing: false, complianceStatus: 'Pending Review', fuel: 96, speed: 0, assignedOrderId: null }
     ];
 
-    // Expand live fleet from 30 to 46 simultaneously visible vehicles across Kenya & Tanzania
+    // Expand live fleet from 30 to 75 simultaneously visible vehicles across Kenya & Tanzania
     const EXTRA_LIVE_FLEET = [
       { id: 'KMT-DRV-31', name: 'John Kamau', nationality: 'KE', rating: 4.8, trips: 112, vehicleCat: 'prime_mover', plate: 'KDE 101A', model: 'Scania R500 V8', capacity: '34T', routeKey: 'Mombasa->Nairobi', origin: 'Mombasa', destination: 'Nairobi', progress: 14, cargo: 'Containerized Electronics' },
       { id: 'KMT-DRV-32', name: 'Moses Otieno', nationality: 'KE', rating: 4.9, trips: 134, vehicleCat: 'medium_heavy', plate: 'KDF 204B', model: 'Isuzu FVR 16T', capacity: '16T', routeKey: 'Nairobi->Mombasa', origin: 'Nairobi', destination: 'Mombasa', progress: 72, cargo: 'Tea Export Bales' },
@@ -794,7 +813,71 @@
       { id: 'KMT-DRV-45', name: 'Agnes Wambui', nationality: 'KE', rating: 5.0, trips: 171, vehicleCat: 'pickup', plate: 'KDB 163K', model: 'Toyota Hilux 1.2T', capacity: '1.2T', routeKey: 'Nairobi->ThikaNyeri', origin: 'Nairobi', destination: 'ThikaNyeri', progress: 33, cargo: 'Coffee Packaging' },
       { id: 'KMT-DRV-46', name: 'Fadhili Mgaya', nationality: 'TZ', rating: 4.8, trips: 99, vehicleCat: 'prime_mover', plate: 'T 511 EAQ', model: 'Volvo FH16', capacity: '34T', routeKey: 'Mombasa->Mwanza', origin: 'Mombasa', destination: 'Mwanza', progress: 84, cargo: 'Solar & Telecom Gear' }
     ];
+    const ULTRA_LONG_HAUL_ROUTES = new Set([
+  'DarEsSalaam->Kinshasa',
+  'Mombasa->Johannesburg',
+  'Mombasa->CapeTown',
+  'Mombasa->Durban',
+  'Mombasa->Maputo',
+  'DarEsSalaam->Lusaka'
+]);
 
+const TARGET_FLEET_SIZE = 75;
+const ULTRA_LONG_HAUL_SHARE = 0.30;
+const ULTRA_LONG_HAUL_CATEGORIES = new Set(['medium_heavy', 'prime_mover']);
+
+function expandKamataFleetTo75(baseFleet = [], extraFleet = []) {
+  const combined = [...baseFleet, ...extraFleet];
+  const targetUltraCount = Math.round(TARGET_FLEET_SIZE * ULTRA_LONG_HAUL_SHARE); // 23 of 75
+
+  const heavyEligible = combined.filter(d => ULTRA_LONG_HAUL_CATEGORIES.has(d.vehicleCat));
+  let ultraAssigned = 0;
+
+  const normalized = combined.map((driver, idx) => {
+    const canDoUltra = ULTRA_LONG_HAUL_CATEGORIES.has(driver.vehicleCat);
+    const assignUltra = canDoUltra && ultraAssigned < targetUltraCount;
+    if (assignUltra) ultraAssigned += 1;
+
+    return {
+      ...driver,
+      corridorTier: assignUltra ? 'ultra_long_haul' : 'east_africa_core',
+      allowedRoutes: assignUltra ? Array.from(ULTRA_LONG_HAUL_ROUTES) : ['east_africa'],
+      slotIndex: idx + 1
+    };
+  });
+
+  let nextNum = normalized.length + 1;
+  while (normalized.length < TARGET_FLEET_SIZE) {
+    const needUltra = ultraAssigned < targetUltraCount;
+    const template = needUltra && heavyEligible.length
+      ? heavyEligible[nextNum % heavyEligible.length]
+      : combined[nextNum % Math.max(combined.length, 1)];
+
+    const vehicleCat = needUltra
+      ? (ULTRA_LONG_HAUL_CATEGORIES.has(template?.vehicleCat) ? template.vehicleCat : 'prime_mover')
+      : (template?.vehicleCat || 'canter');
+
+    if (needUltra) ultraAssigned += 1;
+
+    normalized.push({
+      id: `KMT-DRV-${nextNum}`,
+      name: `Corridor Driver ${nextNum}`,
+      nationality: nextNum % 2 === 0 ? 'KE' : 'TZ',
+      rating: 4.8,
+      trips: 90 + (nextNum % 60),
+      vehicleCat,
+      plate: `KMT ${100 + nextNum}X`,
+      model: needUltra ? 'Scania R500 V8' : 'Isuzu FRR 9T',
+      corridorTier: needUltra ? 'ultra_long_haul' : 'east_africa_core',
+      allowedRoutes: needUltra ? Array.from(ULTRA_LONG_HAUL_ROUTES) : ['east_africa'],
+      generatedTopUp: true
+    });
+
+    nextNum += 1;
+  }
+
+  return normalized;
+}
     // Live Road Events & Corridor Incidents (Roadblocks, Roadworks, Weighbridge Delays, OSBP Queues)
     const INITIAL_ROAD_EVENTS = [
       {
