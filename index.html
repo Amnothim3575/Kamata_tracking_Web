@@ -61,6 +61,15 @@
       background: transparent !important;
       border: none !important;
     }
+    .map-svg-fallback {
+      background-color: #0b1929;
+      background-image:
+        radial-gradient(circle at 65% 42%, rgba(6, 78, 59, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 38% 68%, rgba(30, 58, 138, 0.45) 0%, transparent 50%),
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
     @keyframes truckPulse {
       0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
       70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
@@ -68,6 +77,22 @@
     }
     .truck-selected-ring {
       animation: truckPulse 1.8s infinite;
+    }
+    @keyframes incidentPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); transform: scale(1); }
+      70% { box-shadow: 0 0 0 11px rgba(239, 68, 68, 0); transform: scale(1.06); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); }
+    }
+    .incident-marker-pulse {
+      animation: incidentPulse 2.1s infinite;
+    }
+    .kamata-incident-marker {
+      background: transparent !important;
+      border: none !important;
+    }
+    /* Keyless Dark Radar filter applied to OpenStreetMap tile pane */
+    .dark-radar-tiles {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%);
     }
   </style>
 </head>
@@ -750,6 +775,162 @@
       { id: 'KMT-DRV-30', name: 'Faith Mutindi', nationality: 'KE', rating: 4.9, trips: 158, vehicleCat: 'pickup', eacBadge: 'NTSA-PK-130', phone: '+254 723 764 030', plate: 'KDD 520R', model: 'Toyota Hilux 1.2T Utility', capacity: '1.2T', status: 'Available at Port', location: 'Nairobi Syokimau / Athi River', preferredRoutes: ['Nairobi->Mombasa', 'Nairobi->ThikaNyeri'], priorityListing: false, complianceStatus: 'Pending Review', fuel: 96, speed: 0, assignedOrderId: null }
     ];
 
+    // Expand live fleet from 30 to 46 simultaneously visible vehicles across Kenya & Tanzania
+    const EXTRA_LIVE_FLEET = [
+      { id: 'KMT-DRV-31', name: 'John Kamau', nationality: 'KE', rating: 4.8, trips: 112, vehicleCat: 'prime_mover', plate: 'KDE 101A', model: 'Scania R500 V8', capacity: '34T', routeKey: 'Mombasa->Nairobi', origin: 'Mombasa', destination: 'Nairobi', progress: 14, cargo: 'Containerized Electronics' },
+      { id: 'KMT-DRV-32', name: 'Moses Otieno', nationality: 'KE', rating: 4.9, trips: 134, vehicleCat: 'medium_heavy', plate: 'KDF 204B', model: 'Isuzu FVR 16T', capacity: '16T', routeKey: 'Nairobi->Mombasa', origin: 'Nairobi', destination: 'Mombasa', progress: 72, cargo: 'Tea Export Bales' },
+      { id: 'KMT-DRV-33', name: 'Abdulaziz Said', nationality: 'TZ', rating: 4.7, trips: 98, vehicleCat: 'prime_mover', plate: 'T 901 EAK', model: 'Mercedes Actros', capacity: '34T', routeKey: 'Mombasa->DarEsSalaam', origin: 'Mombasa', destination: 'DarEsSalaam', progress: 35, cargo: 'Steel Coils & Pipes' },
+      { id: 'KMT-DRV-34', name: 'Caroline Nduku', nationality: 'KE', rating: 5.0, trips: 165, vehicleCat: 'canter', plate: 'KDD 309C', model: 'Fuso Canter 4.5T', capacity: '4.5T', routeKey: 'Nairobi->Eldoret', origin: 'Nairobi', destination: 'Eldoret', progress: 55, cargo: 'Wholesale Hardware' },
+      { id: 'KMT-DRV-35', name: 'Isaac Kibet', nationality: 'KE', rating: 4.8, trips: 121, vehicleCat: 'pickup', plate: 'KDC 412D', model: 'Toyota Hilux 1.2T', capacity: '1.2T', routeKey: 'Eldoret->Nairobi', origin: 'Eldoret', destination: 'Nairobi', progress: 40, cargo: 'Fresh Dairy Crates' },
+      { id: 'KMT-DRV-36', name: 'Baraka Juma', nationality: 'TZ', rating: 4.6, trips: 84, vehicleCat: 'medium_heavy', plate: 'T 642 EAL', model: 'Scania P360 18T', capacity: '18T', routeKey: 'Mombasa->Arusha', origin: 'Mombasa', destination: 'Arusha', progress: 62, cargo: 'Agricultural Inputs' },
+      { id: 'KMT-DRV-37', name: 'Wycliffe Simiyu', nationality: 'KE', rating: 4.9, trips: 147, vehicleCat: 'prime_mover', plate: 'KDB 518E', model: 'Volvo FH16 540', capacity: '34T', routeKey: 'Mombasa->Kitale', origin: 'Mombasa', destination: 'Kitale', progress: 68, cargo: 'Bulk Fertilizer' },
+      { id: 'KMT-DRV-38', name: 'Halima Hassan', nationality: 'TZ', rating: 4.8, trips: 109, vehicleCat: 'canter', plate: 'T 318 EAM', model: 'Isuzu NQR 4.5T', capacity: '4.5T', routeKey: 'Mombasa->Tanga', origin: 'Mombasa', destination: 'Tanga', progress: 50, cargo: 'Coastal Retail Stock' },
+      { id: 'KMT-DRV-39', name: 'Bernard Kilonzo', nationality: 'KE', rating: 4.7, trips: 118, vehicleCat: 'medium_heavy', plate: 'KDA 622F', model: 'Mercedes Atego 14T', capacity: '14T', routeKey: 'Nairobi->Kisumu', origin: 'Nairobi', destination: 'Kisumu', progress: 78, cargo: 'Supermarket Pallets' },
+      { id: 'KMT-DRV-40', name: 'Ruth Chepkoech', nationality: 'KE', rating: 4.9, trips: 152, vehicleCat: 'pickup', plate: 'KDF 735G', model: 'Isuzu D-Max 1.5T', capacity: '1.5T', routeKey: 'Kisumu->Nairobi', origin: 'Kisumu', destination: 'Nairobi', progress: 28, cargo: 'Lakefish Cold Crates' },
+      { id: 'KMT-DRV-41', name: 'Emmanuel Massawe', nationality: 'TZ', rating: 4.8, trips: 103, vehicleCat: 'prime_mover', plate: 'T 489 EAN', model: 'Scania R450', capacity: '34T', routeKey: 'Mombasa->Dodoma', origin: 'Mombasa', destination: 'Dodoma', progress: 58, cargo: 'Construction Cement' },
+      { id: 'KMT-DRV-42', name: 'Patrick Mwenda', nationality: 'KE', rating: 4.9, trips: 139, vehicleCat: 'canter', plate: 'KDC 844H', model: 'Isuzu NPR 5T', capacity: '5T', routeKey: 'Meru->Nairobi', origin: 'Meru', destination: 'Nairobi', progress: 60, cargo: 'Fresh Produce Baskets' },
+      { id: 'KMT-DRV-43', name: 'Salim Jafari', nationality: 'TZ', rating: 4.7, trips: 91, vehicleCat: 'prime_mover', plate: 'T 723 EAP', model: 'Renault C440', capacity: '32T', routeKey: 'Mombasa->Mbeya', origin: 'Mombasa', destination: 'Mbeya', progress: 74, cargo: 'Industrial Machinery' },
+      { id: 'KMT-DRV-44', name: 'James Ndirangu', nationality: 'KE', rating: 4.8, trips: 126, vehicleCat: 'medium_heavy', plate: 'KDD 951J', model: 'Fuso Fighter 15T', capacity: '15T', routeKey: 'Mombasa->Garissa', origin: 'Mombasa', destination: 'Garissa', progress: 44, cargo: 'Relief Food & Grain' },
+      { id: 'KMT-DRV-45', name: 'Agnes Wambui', nationality: 'KE', rating: 5.0, trips: 171, vehicleCat: 'pickup', plate: 'KDB 163K', model: 'Toyota Hilux 1.2T', capacity: '1.2T', routeKey: 'Nairobi->ThikaNyeri', origin: 'Nairobi', destination: 'ThikaNyeri', progress: 33, cargo: 'Coffee Packaging' },
+      { id: 'KMT-DRV-46', name: 'Fadhili Mgaya', nationality: 'TZ', rating: 4.8, trips: 99, vehicleCat: 'prime_mover', plate: 'T 511 EAQ', model: 'Volvo FH16', capacity: '34T', routeKey: 'Mombasa->Mwanza', origin: 'Mombasa', destination: 'Mwanza', progress: 84, cargo: 'Solar & Telecom Gear' }
+    ];
+
+    // Live Road Events & Corridor Incidents (Roadblocks, Roadworks, Weighbridge Delays, OSBP Queues)
+    const INITIAL_ROAD_EVENTS = [
+      {
+        id: 'INC-01',
+        type: 'roadblock',
+        title: 'Mlolongo Police & Axle Checkpoint',
+        highway: 'A109 Mombasa–Nairobi Hwy • Km 462',
+        lat: -1.3948,
+        lng: 36.9422,
+        delayText: '+45 min',
+        severity: 'Moderate',
+        advisory: 'Expect multi-agency inspection stop. Keep C17B manifest & NTSA stickers ready.'
+      },
+      {
+        id: 'INC-02',
+        type: 'roadblock',
+        title: 'Mariakani–Voi Inspection Roadblock',
+        highway: 'A109 Northern Corridor • Km 98',
+        lat: -3.6215,
+        lng: 39.0155,
+        delayText: '+35 min',
+        severity: 'Moderate',
+        advisory: 'Slow down for mobile police barrier near Taru junction.'
+      },
+      {
+        id: 'INC-03',
+        type: 'roadwork',
+        title: 'TANROADS Chamwino–Dodoma Roadworks',
+        highway: 'T3 / Ihumwa Corridor • 32km Upgrade',
+        lat: -6.1650,
+        lng: 35.8900,
+        delayText: '+1.5 hrs',
+        severity: 'High',
+        advisory: 'Single-lane diversion active along 32km Ihumwa–Dodoma expansion zone.'
+      },
+      {
+        id: 'INC-04',
+        type: 'roadwork',
+        title: 'Mbeya Uyole–Ifisi Dual Carriageway',
+        highway: 'T1 TANZAM Hwy • 29km Mlima Nyoka Bypass',
+        lat: -8.9020,
+        lng: 33.5400,
+        delayText: '+1 hr',
+        severity: 'Moderate',
+        advisory: 'Active grading and heavy earthmovers on bypass; speed limit 30 km/h.'
+      },
+      {
+        id: 'INC-05',
+        type: 'roadwork',
+        title: 'Kenya A104 / A109 Resurfacing Zone',
+        highway: 'A104 Gilgil–Nakuru Section',
+        lat: -0.4950,
+        lng: 36.2800,
+        delayText: '+50 min',
+        severity: 'Moderate',
+        advisory: 'Recarpeting works; pilot car flagging northbound heavy trailers.'
+      },
+      {
+        id: 'INC-06',
+        type: 'weighbridge',
+        title: 'Mariakani KeNHA Weighbridge Queue',
+        highway: 'A109 Mombasa Outbound • Km 36',
+        lat: -3.8626,
+        lng: 39.4746,
+        delayText: '+1 hr',
+        severity: 'High',
+        advisory: 'Heavy port outbound backlog. Use fast-track virtual weighbridge lane if cleared.'
+      },
+      {
+        id: 'INC-07',
+        type: 'weighbridge',
+        title: 'Gilgil Weighbridge Axle-Load Queue',
+        highway: 'A104 Rift Valley • Km 598',
+        lat: -0.5020,
+        lng: 36.3220,
+        delayText: '+40 min',
+        severity: 'Moderate',
+        advisory: 'Expect 15–20 truck queue on multi-deck static scale.'
+      },
+      {
+        id: 'INC-08',
+        type: 'osbp',
+        title: 'Malaba OSBP Border Queue',
+        highway: 'A104 / Kenya–Uganda Frontier (~2,000 trucks/day)',
+        lat: 0.6350,
+        lng: 34.2740,
+        delayText: '+3.5 hrs',
+        severity: 'Critical',
+        advisory: 'Peak cross-border cargo convoy. Pre-lodge e-documents before approaching queue.'
+      },
+      {
+        id: 'INC-09',
+        type: 'osbp',
+        title: 'Busia OSBP Border Queue',
+        highway: 'B1 / Kenya–Uganda Frontier (~1,500 trucks/day)',
+        lat: 0.4608,
+        lng: 34.1115,
+        delayText: '+2.5 hrs',
+        severity: 'High',
+        advisory: 'High regional throughput; scanner bay running at 90% capacity.'
+      },
+      {
+        id: 'INC-10',
+        type: 'osbp',
+        title: 'Namanga OSBP Customs Queue',
+        highway: 'A104 / T2 Kenya–Tanzania Border',
+        lat: -2.5433,
+        lng: 36.7905,
+        delayText: '+1.5 hrs',
+        severity: 'Moderate',
+        advisory: 'KRA/TRA joint verification active for southbound transit trucks.'
+      },
+      {
+        id: 'INC-11',
+        type: 'osbp',
+        title: 'Lunga Lunga / Horohoro OSBP Queue',
+        highway: 'A14 / T13 Coastal Border',
+        lat: -4.5546,
+        lng: 39.1231,
+        delayText: '+1 hr',
+        severity: 'Low',
+        advisory: 'Normal coastal clearance flow; slight delay for bulk grain manifests.'
+      },
+      {
+        id: 'INC-12',
+        type: 'osbp',
+        title: 'Taveta / Holili OSBP Queue',
+        highway: 'A23 / T21 Kilimanjaro Border',
+        lat: -3.3986,
+        lng: 37.6764,
+        delayText: '+45 min',
+        severity: 'Low',
+        advisory: 'Smooth clearance on Kilimanjaro agro-corridor.'
+      }
+    ];
+
     // =========================================================================
     // 6. INITIAL ORDERS & OPEN MARKETPLACE QUOTES
     // =========================================================================
@@ -1119,7 +1300,7 @@
     function getTruckGpsCoordinates(order, progress) {
       const routeKeys =
         CORRIDOR_ROUTES[order.routeKey] ||
-        CORRIDOR_ROUTES[`order.origin||'Mombasa'->{order.destination}`] ||
+        CORRIDOR_ROUTES[`${order.origin || 'Mombasa'}->${order.destination}`] ||
         CORRIDOR_ROUTES['Mombasa->Nairobi'];
 
       const clamped = Math.max(0, Math.min(100, progress));
@@ -1150,16 +1331,16 @@
     function buildDriverTurnByTurn(order) {
       const routeKeys =
         CORRIDOR_ROUTES[order.routeKey] ||
-        CORRIDOR_ROUTES[`order.origin||'Mombasa'->{order.destination}`] ||
+        CORRIDOR_ROUTES[`${order.origin || 'Mombasa'}->${order.destination}`] ||
         CORRIDOR_ROUTES['Mombasa->Nairobi'];
 
       return routeKeys.map((key, idx) => {
         const node = CORRIDOR_NODES[key];
         let guidance = '';
         if (idx === 0) {
-          guidance = `Origin Pickup at node.name.Verifycargophotos,loadingrequirement({order.loadingReq || 'Standard'}), and M-Pesa escrow code.`;
+          guidance = `Origin Pickup at ${node.name}. Verify cargo photos, loading requirement (${order.loadingReq || 'Standard'}), and M-Pesa escrow code.`;
         } else if (node.type === 'osbp') {
-          guidance = `Enter EAC One-Stop Border Post (node.name).PresentSCT-C17Bmanifest({order.c17bManifest}) & COMESA Yellow Card.`;
+          guidance = `Enter EAC One-Stop Border Post (${node.name}). Present SCT-C17B manifest (${order.c17bManifest}) & COMESA Yellow Card.`;
         } else if (node.type === 'weighbridge') {
           guidance = `Mandatory KeNHA multi-deck axle weighbridge scale at ${node.name}.`;
         } else if (idx === routeKeys.length - 1) {
@@ -1177,32 +1358,36 @@
     function EastAfricaLeafletMap({
       orders,
       drivers,
+      roadEvents = [],
+      eventFilters = { roadblock: true, roadwork: true, weighbridge: true, osbp: true },
       highlightedOrderId,
       onSelectTruck,
-      corridorFilter
+      corridorFilter,
+      heightClass = 'h-[480px]',
+      compact = false
     }) {
       const mapContainerRef = useRef(null);
       const mapInstanceRef = useRef(null);
       const tileLayerRef = useRef(null);
       const routeLayerGroupRef = useRef(null);
+      const incidentLayerGroupRef = useRef(null);
       const truckMarkersRef = useRef({});
-      const [mapStyle, setMapStyle] = useState('voyager');
+      const [mapStyle, setMapStyle] = useState('terrain');
 
       useEffect(() => {
         if (!mapContainerRef.current || mapInstanceRef.current) return;
 
         const map = L.map(mapContainerRef.current, {
-          center: [-2.85, 36.8],
-          zoom: 6,
+          center: [-2.5, 36.8],
+          zoom: compact ? 6 : 6,
           zoomControl: true,
           attributionControl: true
         });
 
         const tileLayer = L.tileLayer(
-          'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
           {
-            attribution: '&copy; OpenStreetMap &copy; CARTO | Kamata East Africa GIS',
-            subdomains: 'abcd',
+            attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), and the GIS User Community',
             maxZoom: 18
           }
         ).addTo(map);
@@ -1213,13 +1398,16 @@
         const routeGroup = L.layerGroup().addTo(map);
         routeLayerGroupRef.current = routeGroup;
 
+        const incidentGroup = L.layerGroup().addTo(map);
+        incidentLayerGroupRef.current = incidentGroup;
+
         Object.values(CORRIDOR_ROUTES).forEach((nodeKeys) => {
           const latlngs = nodeKeys.map((k) => [CORRIDOR_NODES[k].lat, CORRIDOR_NODES[k].lng]);
           const isTzRoute = nodeKeys.some((k) => CORRIDOR_NODES[k].country === 'TZ');
           L.polyline(latlngs, {
             color: isTzRoute ? '#2563EB' : '#047857',
             weight: 3.5,
-            opacity: 0.72,
+            opacity: 0.78,
             dashArray: isTzRoute ? '6, 6' : null
           }).addTo(routeGroup);
         });
@@ -1241,7 +1429,7 @@
 
           const nodeIcon = L.divIcon({
             className: 'kamata-node-marker',
-            html: `<div style="width:sizepx;height:{size}px;border-radius:9999px;background:${pinColor};border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></div>`,
+            html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${pinColor};border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></div>`,
             iconSize: [size, size],
             iconAnchor: [size / 2, size / 2]
           });
@@ -1257,9 +1445,20 @@
             </div>
           `);
 
-          if (isPort || isOsbp || node.id === 'Nairobi' || node.id === 'Eldoret' || node.id === 'Kisumu' || node.id === 'Meru' || node.id === 'Arusha' || node.id === 'DarEsSalaam' || node.id === 'Dodoma' || node.id === 'Mwanza') {
+          if (
+            isPort ||
+            isOsbp ||
+            node.id === 'Nairobi' ||
+            node.id === 'Eldoret' ||
+            node.id === 'Kisumu' ||
+            node.id === 'Meru' ||
+            node.id === 'Arusha' ||
+            node.id === 'DarEsSalaam' ||
+            node.id === 'Dodoma' ||
+            node.id === 'Mwanza'
+          ) {
             marker.bindTooltip(node.shortName, {
-              permanent: true,
+              permanent: !compact,
               direction: 'bottom',
               offset: [0, 5],
               className: 'text-[10px] font-extrabold bg-white/95 text-slate-900 px-1.5 py-0.5 rounded shadow-sm border border-slate-300'
@@ -1267,20 +1466,116 @@
           }
         });
 
+        setTimeout(() => map.invalidateSize(), 250);
+
         return () => {
           map.remove();
           mapInstanceRef.current = null;
         };
       }, []);
 
+      // Live tile layer switcher: Terrain (Esri Topo), Street (OSM), Dark Radar (OSM + CSS filter), Satellite (Esri World Imagery)
       useEffect(() => {
-        if (!tileLayerRef.current) return;
-        const url =
-          mapStyle === 'dark'
-            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-            : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-        tileLayerRef.current.setUrl(url);
+        const map = mapInstanceRef.current;
+        if (!map) return;
+
+        if (tileLayerRef.current) {
+          map.removeLayer(tileLayerRef.current);
+          tileLayerRef.current = null;
+        }
+
+        const layers = {
+          terrain: {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+            options: {
+              attribution: 'Tiles &copy; Esri',
+              maxZoom: 18
+            }
+          },
+          street: {
+            url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            options: {
+              attribution: '&copy; OpenStreetMap contributors',
+              maxZoom: 19
+            }
+          },
+          dark: {
+            url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            options: {
+              attribution: '&copy; OpenStreetMap contributors',
+              maxZoom: 19,
+              className: 'dark-radar-tiles'
+            }
+          },
+          satellite: {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            options: {
+              attribution: 'Tiles &copy; Esri World Imagery',
+              maxZoom: 18
+            }
+          }
+        };
+
+        const chosen = layers[mapStyle] || layers.terrain;
+        tileLayerRef.current = L.tileLayer(chosen.url, chosen.options).addTo(map);
+        tileLayerRef.current.bringToBack();
       }, [mapStyle]);
+
+      useEffect(() => {
+        const incidentGroup = incidentLayerGroupRef.current;
+        if (!incidentGroup) return;
+        incidentGroup.clearLayers();
+
+        const meta = {
+          roadblock: { bg: '#DC2626', icon: '🚧', label: 'Roadblock / Checkpoint' },
+          roadwork: { bg: '#D97706', icon: '🏗️', label: 'Roadwork / Construction' },
+          weighbridge: { bg: '#EA580C', icon: '⚖️', label: 'Weighbridge Delay' },
+          osbp: { bg: '#0284C7', icon: '🛂', label: 'OSBP Border Queue' }
+        };
+
+        roadEvents
+          .filter((ev) => eventFilters[ev.type] !== false)
+          .forEach((ev) => {
+            const m = meta[ev.type] || meta.roadblock;
+            const icon = L.divIcon({
+              className: 'kamata-incident-marker',
+              html: `<div class="incident-marker-pulse" style="
+                display:flex;align-items:center;justify-content:center;
+                width:28px;height:28px;border-radius:9999px;
+                background:${m.bg};color:#FFFFFF;font-size:13px;
+                border:2.5px solid #FFFFFF;box-shadow:0 3px 10px rgba(0,0,0,0.45);
+                cursor:pointer;
+              ">${m.icon}</div>`,
+              iconSize: [28, 28],
+              iconAnchor: [14, 14]
+            });
+
+            const marker = L.marker([ev.lat, ev.lng], { icon, zIndexOffset: 750 }).addTo(incidentGroup);
+            const sevColor =
+              ev.severity === 'Critical'
+                ? '#DC2626'
+                : ev.severity === 'High'
+                ? '#EA580C'
+                : ev.severity === 'Moderate'
+                ? '#D97706'
+                : '#047857';
+
+            marker.bindPopup(`
+              <div style="font-family:Inter,sans-serif;min-width:220px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                  <span style="font-size:10px;font-weight:900;text-transform:uppercase;color:${m.bg};">${m.label}</span>
+                  <span style="font-size:9px;font-weight:900;background:${sevColor};color:#FFF;padding:1px 6px;border-radius:9999px;">${ev.severity}</span>
+                </div>
+                <div style="font-size:13px;font-weight:900;color:#0F172A;margin-top:3px;">${ev.title}</div>
+                <div style="font-size:11px;color:#475569;margin-top:2px;">${ev.highway}</div>
+                <div style="font-size:11px;font-weight:800;color:${m.bg};margin-top:4px;">Est. Delay: ${ev.delayText}</div>
+                <div style="font-size:11px;color:#1E293B;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:6px;margin-top:6px;">
+                  <strong>Dispatch Advisory:</strong> ${ev.advisory}
+                </div>
+              </div>
+            `);
+          });
+      }, [roadEvents, eventFilters]);
 
       useEffect(() => {
         const map = mapInstanceRef.current;
@@ -1288,10 +1583,11 @@
 
         const visibleOrders = orders.filter((o) => {
           if (!o.driverId || o.stage >= 6) return false;
-          const drv = drivers.find((d) => d.id === o.driverId);
+          const rk = o.routeKey || '';
+          if (corridorFilter === 'Nairobi–Mombasa') return rk.includes('Nairobi') && rk.includes('Mombasa');
+          if (corridorFilter === 'Rift Valley / Eldoret') return rk.includes('Eldoret') || rk.includes('Nakuru') || rk.includes('Kitale');
+          if (corridorFilter === 'Kisumu / Lake Victoria') return rk.includes('Kisumu') || rk.includes('Mwanza');
           if (corridorFilter === 'Tanzania Cross-Border') return o.country === 'Tanzania';
-          if (corridorFilter === 'Kenya Pilot Corridors') return o.country === 'Kenya';
-          if (corridorFilter === 'At OSBP Border') return drv?.status === 'At OSBP Border';
           return true;
         });
 
@@ -1309,9 +1605,21 @@
           const pos = getTruckGpsCoordinates(ord, ord.progress);
           const isSelected = ord.id === highlightedOrderId;
           const isAtOsbp = drv?.status === 'At OSBP Border';
+          const isSlowed = Boolean(ord.slowedReason);
+
+          const vIcon =
+            ord.vehicleCategory === 'pickup'
+              ? '🛻'
+              : ord.vehicleCategory === 'canter'
+              ? '🚚'
+              : ord.vehicleCategory === 'medium_heavy'
+              ? '🚛'
+              : '🚚';
 
           const bgHex = isSelected
             ? '#10B981'
+            : isSlowed
+            ? '#D97706'
             : isAtOsbp
             ? '#0284C7'
             : ord.country === 'Tanzania'
@@ -1322,30 +1630,43 @@
 
           const truckHtml = `
             <div class="${isSelected ? 'truck-selected-ring' : ''}" style="
-              display:inline-flex;align-items:center;gap:4px;
-              background:bgHex;color:{textHex};
+              display:inline-flex;align-items:center;gap:3px;
+              background:${bgHex};color:${textHex};
               border:2px solid #FFFFFF;border-radius:8px;
-              padding:3px 7px;font-size:10px;font-weight:900;
+              padding:2px 6px;font-size:10px;font-weight:900;
               box-shadow:0 4px 12px rgba(15,23,42,0.45);
               white-space:nowrap;cursor:pointer;
             ">
-              <span>🚛</span>
+              <span>${vIcon}</span>
               <span>${plateShort}</span>
+              ${isSlowed ? '<span style="font-size:9px;">⚠️</span>' : ''}
             </div>
           `;
 
           const icon = L.divIcon({
             className: 'kamata-truck-marker',
             html: truckHtml,
-            iconSize: [68, 26],
-            iconAnchor: [34, 13]
+            iconSize: [70, 26],
+            iconAnchor: [35, 13]
           });
+
+          const popupHtml = `
+            <div style="font-family:Inter,sans-serif;min-width:210px;">
+              <div style="font-size:10px;font-weight:900;color:#047857;">${ord.id} • ${ord.country} • ${(ord.vehicleCategory || 'truck').replace('_', ' ').toUpperCase()}</div>
+              <div style="font-size:13px;font-weight:900;color:#0F172A;">${drv ? drv.name : 'Unassigned'} (${drv ? drv.plate : '-'})</div>
+              <div style="font-size:11px;color:#334155;margin-top:2px;">${ord.commodityName}</div>
+              ${isSlowed ? `<div style="font-size:10px;font-weight:800;color:#B45309;background:#FEF3C7;padding:3px 6px;border-radius:6px;margin-top:4px;">Slowed: ${ord.slowedReason}</div>` : ''}
+              <div style="font-size:11px;color:#1E3A8A;font-weight:700;margin-top:4px;">Progress: ${Math.round(ord.progress)}% • Speed: ${drv ? drv.speed : 0} km/h</div>
+            </div>
+          `;
 
           if (truckMarkersRef.current[ord.id]) {
             truckMarkersRef.current[ord.id].setLatLng([pos.lat, pos.lng]);
             truckMarkersRef.current[ord.id].setIcon(icon);
+            truckMarkersRef.current[ord.id].setPopupContent(popupHtml);
           } else {
             const m = L.marker([pos.lat, pos.lng], { icon, zIndexOffset: isSelected ? 1000 : 500 }).addTo(map);
+            m.bindPopup(popupHtml);
             m.on('click', () => {
               onSelectTruck(ord.id, drv?.id);
             });
@@ -1356,7 +1677,7 @@
 
       const handleResetView = () => {
         if (mapInstanceRef.current) {
-          mapInstanceRef.current.flyTo([-2.85, 36.8], 6, { duration: 0.9 });
+          mapInstanceRef.current.flyTo([-2.5, 36.8], 6, { duration: 0.9 });
         }
       };
 
@@ -1369,20 +1690,44 @@
       };
 
       return (
-        <div className="relative w-full h-[465px] bg-slate-900">
-          <div ref={mapContainerRef} className="w-full h-full" />
+        <div className={`relative w-full ${heightClass} map-svg-fallback overflow-hidden`}>
+          {/* Fallback SVG topographic grid lines behind Leaflet tiles */}
+          <svg
+            className="absolute inset-0 w-full h-full opacity-20 pointer-events-none"
+            viewBox="0 0 800 500"
+            preserveAspectRatio="none"
+          >
+            <path d="M0,380 Q180,320 350,370 T800,310" fill="none" stroke="#34D399" strokeWidth="1.5" />
+            <path d="M0,260 Q220,190 420,250 T800,190" fill="none" stroke="#38BDF8" strokeWidth="1.5" />
+            <path d="M0,140 Q260,90 480,150 T800,100" fill="none" stroke="#34D399" strokeWidth="1" />
+          </svg>
+
+          <div ref={mapContainerRef} className="w-full h-full relative z-10" />
 
           {/* Floating Map Controls Overlay */}
           <div className="absolute top-3 right-3 z-[400] flex flex-wrap items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl shadow-lg border border-slate-200">
-            <button
-              onClick={() => setMapStyle((s) => (s === 'voyager' ? 'dark' : 'voyager'))}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#0F172A] text-white hover:bg-[#1E3A8A] transition-all"
-            >
-              <Icon name="Layers" className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{mapStyle === 'voyager' ? 'Dark Radar' : 'Terrain Map'}</span>
-            </button>
+            {[
+              { id: 'terrain', label: 'Terrain (Topo)' },
+              { id: 'street', label: 'Street Map' },
+              { id: 'dark', label: 'Dark Radar' },
+              { id: 'satellite', label: 'Satellite' }
+            ].map((lyr) => (
+              <button
+                key={lyr.id}
+                type="button"
+                onClick={() => setMapStyle(lyr.id)}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition-all ${
+                  mapStyle === lyr.id
+                    ? 'bg-[#0F172A] text-emerald-300 shadow-sm'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {lyr.label}
+              </button>
+            ))}
 
             <button
+              type="button"
               onClick={handleFocusSelected}
               className="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-50 text-[#064E3B] border border-emerald-200 hover:bg-emerald-100"
             >
@@ -1390,10 +1735,11 @@
             </button>
 
             <button
+              type="button"
               onClick={handleResetView}
               className="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200"
             >
-              Reset View
+              Reset East Africa View
             </button>
           </div>
 
@@ -1406,7 +1752,16 @@
               <span className="w-2.5 h-2.5 rounded-full bg-[#1E3A8A]" /> Tanzania Cross-Border
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0284C7]" /> EAC OSBP Border
+              <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626]" /> Roadblock
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" /> Roadwork / Slowed
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#EA580C]" /> Weighbridge
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0284C7]" /> OSBP Queue
             </span>
           </div>
         </div>
@@ -1417,44 +1772,108 @@
     // 9. MAIN KAMATA MARKETPLACE & FLEET CONTROL APPLICATION
     // =========================================================================
     function KamataApp() {
-      const [activeView, setActiveView] = useState('customer');
-      const [orders, setOrders] = useState(INITIAL_ORDERS);
-      const [drivers, setDrivers] = useState(INITIAL_DRIVERS);
-      const [disputes, setDisputes] = useState(INITIAL_DISPUTES);
-
-      // Live Simulation State
+      const [activeView, setActiveView] = useState('dispatch');
       const [isSimulating, setIsSimulating] = useState(true);
       const [simSpeed, setSimSpeed] = useState(1);
-
-      // Selection States
-      const [selectedOrderId, setSelectedOrderId] = useState('KMT-KE-8860');
-      const [selectedDriverId, setSelectedDriverId] = useState('KMT-DRV-22');
+      const [selectedOrderId, setSelectedOrderId] = useState('KMT-TZ-8841');
+      const [selectedDriverId, setSelectedDriverId] = useState('KMT-DRV-01');
       const [highlightedMapOrderId, setHighlightedMapOrderId] = useState('KMT-TZ-8841');
-
-      // Sub-tabs & Filters
-      const [mapCorridorFilter, setMapCorridorFilter] = useState('All 30 Drivers');
+      const [orderSearch, setOrderSearch] = useState('');
+      const [driverSearch, setDriverSearch] = useState('');
+      const [driverStatusFilter, setDriverStatusFilter] = useState('All');
+      const [mapCorridorFilter, setMapCorridorFilter] = useState('All');
       const [adminSubTab, setAdminSubTab] = useState('fleet');
       const [transporterSubTab, setTransporterSubTab] = useState('return_loads');
-      const [driverStatusFilter, setDriverStatusFilter] = useState('All 30 Drivers');
-      const [driverSearch, setDriverSearch] = useState('');
-      const [orderSearch, setOrderSearch] = useState('');
-
-      // M-Pesa STK Push Modal State
       const [mpesaModal, setMpesaModal] = useState(null);
       const [mpesaPhone, setMpesaPhone] = useState('254712345678');
       const [mpesaProcessing, setMpesaProcessing] = useState(false);
-
-      // Transporter Onboarding Modal State
       const [showOnboardModal, setShowOnboardModal] = useState(false);
       const [onboardForm, setOnboardForm] = useState({
         name: '',
         nationality: 'KE',
-        phone: '+254 7',
-        plate: 'KDF ',
-        vehicleCat: 'canter',
-        model: 'Isuzu NQR 4.5T Commercial',
-        preferredRoute: 'Nairobi->Eldoret',
-        priorityListing: true
+        phone: '+254 712 000 000',
+        plate: 'KDG 100A',
+        model: 'Isuzu FVR 16T',
+        vehicleCat: 'medium_heavy',
+        preferredRoute: 'Nairobi->Mombasa',
+        priorityListing: false
+      });
+      const [orders, setOrders] = useState(() => [
+        ...INITIAL_ORDERS,
+        ...EXTRA_LIVE_FLEET.map((f) => ({
+          id: `KMT-LIVE-${f.id.slice(-2)}`,
+          serviceMode: 'Live Corridor Fleet',
+          vehicleCategory: f.vehicleCat,
+          country: f.nationality === 'TZ' || f.destination === 'DarEsSalaam' || f.destination === 'Arusha' || f.destination === 'Dodoma' || f.destination === 'Mbeya' || f.destination === 'Mwanza' || f.destination === 'Tanga' ? 'Tanzania' : 'Kenya',
+          receiverCompany: `${f.destination} Regional Hub`,
+          commodityName: f.cargo,
+          tons: f.vehicleCat === 'pickup' ? 1.2 : f.vehicleCat === 'canter' ? 4.5 : f.vehicleCat === 'medium_heavy' ? 15 : 32,
+          dimensions: 'Standard',
+          loadingReq: 'Standard Bay',
+          preferredDate: '2026-12-21',
+          specialInstructions: 'Live telemetry unit.',
+          photoCaption: 'Dispatch_Verified.jpg',
+          origin: f.origin,
+          destination: f.destination,
+          routeKey: f.routeKey,
+          destinationLabel: `${f.origin} → ${f.destination}`,
+          borderPost: 'Corridor Transit',
+          c17bManifest: `KMT-LIVE-${f.id.slice(-2)}`,
+          driverId: f.id,
+          stage: 2,
+          progress: f.progress,
+          eta: 'En Route',
+          currentLocation: `${f.origin}–${f.destination} Corridor`,
+          tariffKes: f.vehicleCat === 'pickup' ? 12000 : f.vehicleCat === 'canter' ? 28000 : f.vehicleCat === 'medium_heavy' ? 75000 : 145000,
+          mpesaReceipt: `SJK${f.id.slice(-2)}LIVE`,
+          customerRating: null,
+          quotes: [],
+          slowedReason: null,
+          history: [{ time: 'Live', event: `Vehicle ${f.plate} active on ${f.origin} → ${f.destination}.` }]
+        }))
+      ]);
+      const [drivers, setDrivers] = useState(() => [
+        ...INITIAL_DRIVERS,
+        ...EXTRA_LIVE_FLEET.map((f) => ({
+          id: f.id,
+          name: f.name,
+          nationality: f.nationality,
+          rating: f.rating,
+          trips: f.trips,
+          vehicleCat: f.vehicleCat,
+          eacBadge: `KMT-LIVE-${f.id.slice(-2)}`,
+          phone: f.nationality === 'TZ' ? '+255 754 000 ' + f.id.slice(-2) : '+254 712 000 ' + f.id.slice(-2),
+          plate: f.plate,
+          model: f.model,
+          capacity: f.capacity,
+          status: f.nationality === 'TZ' ? 'In Transit - TZ' : 'In Transit - KE',
+          location: `${f.origin} → ${f.destination} Corridor`,
+          preferredRoutes: [f.routeKey],
+          priorityListing: false,
+          complianceStatus: 'Verified',
+          fuel: 78,
+          speed: 62,
+          assignedOrderId: `KMT-LIVE-${f.id.slice(-2)}`
+        }))
+      ]);
+      const [disputes, setDisputes] = useState(INITIAL_DISPUTES);
+      const [roadEvents, setRoadEvents] = useState(INITIAL_ROAD_EVENTS);
+      const [eventFilters, setEventFilters] = useState({
+        roadblock: true,
+        roadwork: true,
+        weighbridge: true,
+        osbp: true
+      });
+      const [showReportIncidentModal, setShowReportIncidentModal] = useState(false);
+      const [incidentForm, setIncidentForm] = useState({
+        type: 'roadblock',
+        title: '',
+        highway: 'A109 Mombasa–Nairobi Hwy',
+        lat: -1.35,
+        lng: 36.92,
+        delayText: '+45 min',
+        severity: 'Moderate',
+        advisory: 'Expect temporary lane narrowing and inspection stop.'
       });
 
       // Transporter Quotation Bidding State
@@ -1506,7 +1925,16 @@
             const updatedOrders = prevOrders.map((ord) => {
               if (!ord.driverId || ord.stage === 6 || ord.stage === 0) return ord;
 
-              const delta = (ord.country === 'Tanzania' ? 0.95 : 1.15) * simSpeed;
+              const baseCoords = getTruckGpsCoordinates(ord, ord.progress);
+              // Check proximity to active road events so trucks dynamically slow down
+              const nearbyEvent = roadEvents.find((ev) => {
+                const dLat = Math.abs(baseCoords.lat - ev.lat);
+                const dLng = Math.abs(baseCoords.lng - ev.lng);
+                return Math.hypot(dLat, dLng) < 0.35;
+              });
+
+              const speedFactor = nearbyEvent ? 0.25 : 1.0;
+              const delta = (ord.country === 'Tanzania' ? 0.95 : 1.15) * simSpeed * speedFactor;
               const nextProgress = Math.min(100, Number((ord.progress + delta).toFixed(1)));
               const coords = getTruckGpsCoordinates(ord, nextProgress);
 
@@ -1550,6 +1978,7 @@
                 progress: nextProgress,
                 stage: nextStage,
                 eta: nextEta,
+                slowedReason: nearbyEvent ? `${nearbyEvent.title} (${nearbyEvent.delayText})` : null,
                 currentLocation: nextStage === 6 ? `${ord.destination} Terminal (Delivered)` : coords.nearestNode.name,
                 history: updatedHistory
               };
@@ -1580,7 +2009,7 @@
                 return {
                   ...drv,
                   status: atBorder ? 'At OSBP Border' : inTz ? 'In Transit - TZ' : 'In Transit - KE',
-                  speed: atBorder ? 0 : Math.floor(58 + Math.random() * 9),
+                  speed: atBorder ? 0 : activeOrd.slowedReason ? Math.floor(14 + Math.random() * 14) : Math.floor(58 + Math.random() * 9),
                   location: pos.nearestNode.name
                 };
               })
@@ -1591,7 +2020,7 @@
         }, intervalMs);
 
         return () => clearInterval(timer);
-      }, [isSimulating, simSpeed]);
+      }, [isSimulating, simSpeed, roadEvents]);
 
       // =======================================================================
       // COMPUTED KPIS, PRICING & RETURN-LOAD MATCHES
@@ -1637,7 +2066,7 @@
             if (req.origin === currentCity) {
               const savedEmptyKm = PILOT_CORRIDORS.find((c) => c.id === req.routeKey)?.distanceKm || 310;
               matches.push({
-                id: `RLM-drv.id-{req.id}`,
+                id: `RLM-${drv.id}-${req.id}`,
                 driver: drv,
                 order: req,
                 currentCity,
@@ -1663,7 +2092,7 @@
 
         const { corridor, veh, estKes } = bookingEstimate;
         const prefix = corridor.country === 'Tanzania' ? 'KMT-TZ' : 'KMT-KE';
-        const orderId = `prefix-{Math.floor(8870 + Math.random() * 400)}`;
+        const orderId = `${prefix}-${Math.floor(8870 + Math.random() * 400)}`;
 
         // Generate 3 realistic competing quotes from verified transporters in that vehicle category
         const matchingDrivers = drivers
@@ -1683,7 +2112,7 @@
             note:
               idx === 2
                 ? `Returning empty along ${corridor.origin} → ${corridor.destination} corridor — discounted backhaul rate!`
-                : `drv.model({drv.capacity}) • NTSA Commercial Inspection & Goods-in-Transit compliant.`,
+                : `${drv.model} (${drv.capacity}) • NTSA Commercial Inspection & Goods-in-Transit compliant.`,
             isPriority: drv.priorityListing
           };
         });
@@ -1697,7 +2126,7 @@
               vehicleCategory: veh.id,
               country: corridor.country,
               receiverCompany: bookingForm.receiverCompany,
-              commodityName: `bookingForm.cargoDescription({bookingForm.tons}T)`,
+              commodityName: `${bookingForm.cargoDescription} (${bookingForm.tons}T)`,
               tons: Number(bookingForm.tons),
               dimensions: bookingForm.dimensions,
               loadingReq: bookingForm.loadingReq,
@@ -1729,7 +2158,7 @@
             vehicleCategory: veh.id,
             country: corridor.country,
             receiverCompany: bookingForm.receiverCompany,
-            commodityName: `bookingForm.cargoDescription({bookingForm.tons}T)`,
+            commodityName: `${bookingForm.cargoDescription} (${bookingForm.tons}T)`,
             tons: Number(bookingForm.tons),
             dimensions: bookingForm.dimensions,
             loadingReq: bookingForm.loadingReq,
@@ -1782,7 +2211,7 @@
         setMpesaProcessing(true);
 
         setTimeout(() => {
-          const receiptCode = `SJKMath.floor(100+Math.random()*899)MP{String.fromCharCode(
+          const receiptCode = `SJK${Math.floor(100 + Math.random() * 899)}MP${String.fromCharCode(
             65 + Math.floor(Math.random() * 26)
           )}${Math.floor(1 + Math.random() * 9)}`;
 
@@ -1792,8 +2221,8 @@
               mpesaReceipt: receiptCode,
               customerRating: null,
               history: [
-                { time: 'Just now', event: `Managed booking mpesaModal.orderDraft.idpaidviaM-Pesa({receiptCode}).` },
-                { time: 'Just now', event: `Kamata auto-allocated mpesaModal.driver.name({mpesaModal.driver.plate}).` }
+                { time: 'Just now', event: `Managed booking ${mpesaModal.orderDraft.id} paid via M-Pesa (${receiptCode}).` },
+                { time: 'Just now', event: `Kamata auto-allocated ${mpesaModal.driver.name} (${mpesaModal.driver.plate}).` }
               ]
             };
             setOrders((prev) => [ord, ...prev]);
@@ -1828,7 +2257,7 @@
                         ...o.history,
                         {
                           time: 'Just now',
-                          event: `M-Pesa Escrow Confirmed (${receiptCode} • KES ${mpesaModal.amountKes.toLocaleString()}). Assigned mpesaModal.driver.name({mpesaModal.driver.plate}).`
+                          event: `M-Pesa Escrow Confirmed (${receiptCode} • KES ${mpesaModal.amountKes.toLocaleString()}). Assigned ${mpesaModal.driver.name} (${mpesaModal.driver.plate}).`
                         }
                       ]
                     }
@@ -1877,7 +2306,7 @@
                     ...o.history,
                     {
                       time: 'Just now',
-                      event: `Return-Load Matched! match.driver.name({match.driver.plate}) accepted backhaul, eliminating ${match.savedEmptyKm} empty km.`
+                      event: `Return-Load Matched! ${match.driver.name} (${match.driver.plate}) accepted backhaul, eliminating ${match.savedEmptyKm} empty km.`
                     }
                   ]
                 }
@@ -1915,7 +2344,7 @@
           driverId: drv.id,
           priceKes: bidAmount,
           etaText: 'Ready for Immediate Dispatch',
-          note: `Submitted by drv.name({drv.plate} • ${drv.model}).`,
+          note: `Submitted by ${drv.name} (${drv.plate} • ${drv.model}).`,
           isPriority: drv.priorityListing
         };
         setOrders((prev) =>
@@ -1926,7 +2355,7 @@
                   quotes: [newQuote, ...(o.quotes || [])],
                   history: [
                     ...o.history,
-                    { time: 'Just now', event: `New quote KES ${bidAmount.toLocaleString()} submitted by drv.name({drv.plate}).` }
+                    { time: 'Just now', event: `New quote KES ${bidAmount.toLocaleString()} submitted by ${drv.name} (${drv.plate}).` }
                   ]
                 }
               : o
@@ -1959,7 +2388,7 @@
                     ...o.history,
                     {
                       time: 'Just now',
-                      event: `${AMAZON_7_STAGES[nextStage].title} confirmed by drv.name({drv.plate}).`
+                      event: `${AMAZON_7_STAGES[nextStage].title} confirmed by ${drv.name} (${drv.plate}).`
                     }
                   ]
                 }
@@ -1999,7 +2428,7 @@
                     ...o.history,
                     {
                       time: 'Just now',
-                      event: `Customer rated transporter ratingDraft/5★{reviewText ? `: "${reviewText}"` : ''}`
+                      event: `Customer rated transporter ${ratingDraft}/5★${reviewText ? ` "${reviewText}"` : ''}`
                     }
                   ]
                 }
@@ -2077,6 +2506,34 @@
         notify('Dispute Logged', `Ticket ${dsp.id} created and M-Pesa escrow paused.`);
       };
 
+      const handleReportRoadIncident = (e) => {
+        e.preventDefault();
+        const newInc = {
+          id: `INC-${Math.floor(20 + Math.random() * 80)}`,
+          type: incidentForm.type,
+          title: incidentForm.title.trim() || 'Field Reported Corridor Delay',
+          highway: incidentForm.highway,
+          lat: Number(incidentForm.lat),
+          lng: Number(incidentForm.lng),
+          delayText: incidentForm.delayText,
+          severity: incidentForm.severity,
+          advisory: incidentForm.advisory
+        };
+        setRoadEvents((prev) => [newInc, ...prev]);
+        setEventFilters((prev) => ({ ...prev, [newInc.type]: true }));
+        setShowReportIncidentModal(false);
+        setIncidentForm({
+          type: 'roadblock',
+          title: '',
+          highway: 'A109 Mombasa–Nairobi Hwy',
+          lat: -1.35,
+          lng: 36.92,
+          delayText: '+45 min',
+          severity: 'Moderate',
+          advisory: 'Expect temporary lane narrowing and inspection stop.'
+        });
+        notify('Road Incident Dropped on Map', `${newInc.title} (${newInc.delayText}) is now live for all dispatchers.`);
+      };
       // =======================================================================
       // FILTERED LISTS
       // =======================================================================
@@ -2432,6 +2889,126 @@
                     className="w-full py-3 rounded-xl bg-[#047857] hover:bg-[#064E3B] text-white font-black text-sm"
                   >
                     Submit Vehicle for Admin Verification
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* ==================================================================
+              REPORT ROAD INCIDENT MODAL
+          ================================================================== */}
+          {showReportIncidentModal && (
+            <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+                <div className="bg-[#DC2626] text-white p-5 flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-red-100">
+                      Live Corridor Alert System
+                    </span>
+                    <h3 className="text-lg font-black mt-0.5">Report Road Incident</h3>
+                  </div>
+                  <button onClick={() => setShowReportIncidentModal(false)} className="text-white/80 hover:text-white font-bold">
+                    ✕
+                  </button>
+                </div>
+
+                <form onSubmit={handleReportRoadIncident} className="p-5 space-y-3 text-xs">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="font-extrabold text-slate-700 block mb-1">Incident Type</label>
+                      <select
+                        value={incidentForm.type}
+                        onChange={(e) => setIncidentForm({ ...incidentForm, type: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-white"
+                      >
+                        <option value="roadblock">Roadblock / Checkpoint</option>
+                        <option value="roadwork">Roadwork / Construction</option>
+                        <option value="weighbridge">Weighbridge Delay</option>
+                        <option value="osbp">OSBP Border Queue</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="font-extrabold text-slate-700 block mb-1">Severity</label>
+                      <select
+                        value={incidentForm.severity}
+                        onChange={(e) => setIncidentForm({ ...incidentForm, severity: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-white"
+                      >
+                        <option value="Low">Low</option>
+                        <option value="Moderate">Moderate</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="font-extrabold text-slate-700 block mb-1">Incident Title</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Salgaa Highway Diversion"
+                      value={incidentForm.title}
+                      onChange={(e) => setIncidentForm({ ...incidentForm, title: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="font-extrabold text-slate-700 block mb-1">Highway / Km Marker</label>
+                      <input
+                        type="text"
+                        value={incidentForm.highway}
+                        onChange={(e) => setIncidentForm({ ...incidentForm, highway: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-extrabold text-slate-700 block mb-1">Est. Delay</label>
+                      <input
+                        type="text"
+                        value={incidentForm.delayText}
+                        onChange={(e) => setIncidentForm({ ...incidentForm, delayText: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="font-extrabold text-slate-700 block mb-1">Latitude</label>
+                      <input
+                        type="number"
+                        step="0.0001"
+                        value={incidentForm.lat}
+                        onChange={(e) => setIncidentForm({ ...incidentForm, lat: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-extrabold text-slate-700 block mb-1">Longitude</label>
+                      <input
+                        type="number"
+                        step="0.0001"
+                        value={incidentForm.lng}
+                        onChange={(e) => setIncidentForm({ ...incidentForm, lng: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="font-extrabold text-slate-700 block mb-1">Dispatch Advisory</label>
+                    <input
+                      type="text"
+                      value={incidentForm.advisory}
+                      onChange={(e) => setIncidentForm({ ...incidentForm, advisory: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 rounded-xl bg-[#DC2626] hover:bg-red-700 text-white font-black text-sm"
+                  >
+                    Drop Incident Pin on Live Map
                   </button>
                 </form>
               </div>
@@ -3038,6 +3615,29 @@
                             </div>
                           )}
 
+                          {/* Embedded Live Route Map inside Customer Tracker */}
+                          <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+                            <div className="bg-[#0F172A] text-white px-4 py-2 flex items-center justify-between text-xs">
+                              <span className="font-extrabold flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                                Live Corridor Tracking Map — {activeTrackedOrder.id}
+                              </span>
+                              <span className="text-emerald-300 font-bold">{activeTrackedOrder.currentLocation}</span>
+                            </div>
+                            <EastAfricaLeafletMap
+                              orders={[activeTrackedOrder]}
+                              drivers={drivers}
+                              highlightedOrderId={activeTrackedOrder.id}
+                              corridorFilter="All"
+                              heightClass="h-[260px]"
+                              compact={true}
+                              onSelectTruck={(orderId, drvId) => {
+                                setHighlightedMapOrderId(orderId);
+                                if (drvId) setSelectedDriverId(drvId);
+                              }}
+                            />
+                          </div>
+
                           {/* Checkpoint Log & Driver Actions */}
                           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pt-2">
                             <div className="md:col-span-7 space-y-2.5">
@@ -3404,7 +4004,7 @@
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {['All 30 Drivers', 'Kenya Pilot Corridors', 'Tanzania Cross-Border', 'At OSBP Border'].map((pill) => (
+                      {['All', 'Nairobi–Mombasa', 'Rift Valley / Eldoret', 'Kisumu / Lake Victoria', 'Tanzania Cross-Border'].map((pill) => (
                         <button
                           key={pill}
                           onClick={() => setMapCorridorFilter(pill)}
@@ -3417,14 +4017,53 @@
                           {pill}
                         </button>
                       ))}
+                      <button
+                        onClick={() => setShowReportIncidentModal(true)}
+                        className="ml-1 px-2.5 py-1 rounded-lg text-[11px] font-black bg-[#DC2626] hover:bg-red-700 text-white flex items-center gap-1 shadow-sm"
+                      >
+                        <span>+ Report Road Incident</span>
+                      </button>
                     </div>
+                  </div>
+
+                  {/* Road Events & Incident Toggle Bar */}
+                  <div className="px-5 py-2 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-slate-400 font-extrabold uppercase mr-1">Road Events:</span>
+                      {[
+                        { key: 'roadblock', label: '🚧 Roadblocks', activeBg: 'bg-red-600 text-white' },
+                        { key: 'roadwork', label: '🏗️ Roadworks', activeBg: 'bg-amber-600 text-white' },
+                        { key: 'weighbridge', label: '⚖️ Weighbridge Delays', activeBg: 'bg-orange-600 text-white' },
+                        { key: 'osbp', label: '🛂 OSBP Border Queues', activeBg: 'bg-sky-600 text-white' }
+                      ].map((evBtn) => (
+                        <button
+                          key={evBtn.key}
+                          onClick={() =>
+                            setEventFilters((prev) => ({ ...prev, [evBtn.key]: !prev[evBtn.key] }))
+                          }
+                          className={`px-2.5 py-1 rounded-lg font-extrabold transition-all ${
+                            eventFilters[evBtn.key]
+                              ? evBtn.activeBg
+                              : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                          }`}
+                        >
+                          {evBtn.label} ({roadEvents.filter((e) => e.type === evBtn.key).length})
+                        </button>
+                      ))}
+                    </div>
+                    <span className="text-emerald-300 font-bold">
+                      {drivers.filter((d) => d.status !== 'Available at Port').length} Live Vehicles Moving on Map
+                    </span>
                   </div>
 
                   <EastAfricaLeafletMap
                     orders={orders}
                     drivers={drivers}
+                    roadEvents={roadEvents}
+                    eventFilters={eventFilters}
                     highlightedOrderId={highlightedMapOrderId}
                     corridorFilter={mapCorridorFilter}
+                    heightClass="h-[520px] min-h-[460px]"
                     onSelectTruck={(orderId, drvId) => {
                       setHighlightedMapOrderId(orderId);
                       if (drvId) setSelectedDriverId(drvId);
@@ -3440,36 +4079,19 @@
 
                     return (
                       <div className="bg-slate-900 border-t border-slate-800 px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-white text-xs">
-                        <div>
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-black text-emerald-400">{focusedOrder?.id}</span> •{' '}
                           <strong>
                             {focusedDriver
-                              ? `focusedDriver.name({focusedDriver.plate})`
+                              ? `${focusedDriver.name} (${focusedDriver.plate})`
                               : 'Awaiting Quote Acceptance'}
                           </strong>{' '}
                           • {focusedOrder?.destinationLabel} • Location:{' '}
                           <span className="text-sky-300 font-bold">{focusedOrder?.currentLocation}</span>
-                        </div>
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => {
-                              setSelectedOrderId(focusedOrder.id);
-                              setActiveView('customer');
-                            }}
-                            className="px-3 py-1.5 rounded-lg bg-[#1E3A8A] font-extrabold"
-                          >
-                            Inspect Booking
-                          </button>
-                          {focusedDriver && (
-                            <button
-                              onClick={() => {
-                                setSelectedDriverId(focusedDriver.id);
-                                setActiveView('driver');
-                              }}
-                              className="px-3 py-1.5 rounded-lg bg-[#047857] font-extrabold"
-                            >
-                              Cab View
-                            </button>
+                          {focusedOrder?.slowedReason && (
+                            <span className="bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded font-extrabold text-[11px]">
+                              ⚠️ Slowed: {focusedOrder.slowedReason}
+                            </span>
                           )}
                         </div>
                       </div>
@@ -3513,7 +4135,7 @@
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        {['All 30 Drivers', 'Kenya Domestic', 'Tanzania Cross-Border', 'At OSBP Border', 'Available at Port'].map(
+                        {['All', 'Kenya Domestic', 'Tanzania Cross-Border', 'At OSBP Border', 'Available at Port'].map(
                           (f) => (
                             <button
                               key={f}
@@ -3820,5 +4442,3 @@
   </script>
 </body>
 </html>
-
-
